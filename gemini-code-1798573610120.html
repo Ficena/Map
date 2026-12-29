@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Ficena — 456 of the 23rd Era</title>
+  <style>
+    /* =====================================================================
+       EASY SETUP: Just change the two filenames below to match the exact
+       spelling, capitalization, and extension (.jpg / .png) of the map
+       images you uploaded next to index.html on GitHub Pages.
+       ===================================================================== */
+    :root {
+      --bg: #0f1419;
+      --panel: #171e26;
+      --panel-2: #1f2933;
+      --border: #2e3b48;
+      --text: #e8eef4;
+      --muted: #98a6b5;
+      --accent: #e0b35a;
+      --accent-dark: #b88a32;
+      --danger: #d96b6b;
+      --radius: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      touch-action: none;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(8px + var(--safe-top)) 12px 8px;
+      background: linear-gradient(to bottom, rgba(15,20,25,0.96), rgba(15,20,25,0.82));
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .map-switcher {
+      display: flex;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .map-switcher button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .map-switcher button.active {
+      background: var(--accent);
+      color: #14191e;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--panel-2); }
+    .btn.active {
+      background: var(--accent);
+      color: #14191e;
+      border-color: var(--accent);
+    }
+
+    /* Filter strip */
+    .filterbar {
+      position: fixed;
+      top: calc(54px + var(--safe-top));
+      left: 0; right: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: rgba(15,20,25,0.78);
+      border-bottom: 1px solid rgba(46,59,72,0.55);
+    }
+    .filterbar::-webkit-scrollbar { display: none; }
+    .search-input {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      width: 145px;
+      flex-shrink: 0;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .chip.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(224,179,90,0.14);
+    }
+
+    /* Viewport Canvas */
+    #mapCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      z-index: 1;
+    }
+    #mapCanvas:active { cursor: grabbing; }
+
+    /* Zoom / utility controls */
+    .controls {
+      position: fixed;
+      right: 12px;
+      bottom: calc(16px + var(--safe-bottom));
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(23,30,38,0.92);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--panel-2); }
+
+    /* Adjust mode banner */
+    .adjust-banner {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(16px + var(--safe-bottom));
+      z-index: 26;
+      background: rgba(23,30,38,0.96);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      color: var(--accent);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 120px);
+    }
+    .adjust-banner.show { display: flex; }
+
+    /* Info Drawer / Bottom Sheet */
+    .drawer {
+      position: fixed;
+      left: 12px;
+      bottom: calc(12px + var(--safe-bottom));
+      width: min(360px, calc(100vw - 24px));
+      max-height: 62dvh;
+      overflow-y: auto;
+      z-index: 35;
+      background: rgba(23,30,38,0.97);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      transform: translateY(120%);
+      transition: transform 0.2s ease;
+    }
+    .drawer.open { transform: translateY(0); }
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .drawer h2 {
+      font-size: 18px;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+    .drawer-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .drawer-close {
+      border: none;
+      background: var(--panel-2);
+      color: var(--text);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .drawer p {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #dce4ec;
+    }
+    .coords-pill {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* Missing image fallback card */
+    .missing-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15,20,25,0.9);
+    }
+    .missing-overlay.show { display: flex; }
+    .card {
+      width: min(440px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+    }
+    .card h2 {
+      color: var(--accent);
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .file-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .file-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #14191e;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .file-btn.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .file-btn input { display: none; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0,0,0,0.68);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(560px, 100%);
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-head h2 { font-size: 18px; color: var(--accent); }
+    .timeline-item {
+      border-left: 2px solid var(--accent-dark);
+      padding: 0 0 12px 12px;
+      margin-left: 4px;
+    }
+    .timeline-item strong { color: var(--accent); font-size: 13px; }
+    .timeline-item span { display: block; font-size: 11px; color: var(--muted); margin: 2px 0 4px; }
+    .timeline-item p { font-size: 13px; line-height: 1.45; color: #dce4ec; }
+    textarea.export-box {
+      width: 100%;
+      min-height: 150px;
+      background: #0d1217;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 11px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .brand span { display: none; }
+      .btn.hide-sm { display: none; }
+      .drawer {
+        left: 0; right: 0; bottom: 0;
+        width: 100%;
+        border-radius: 16px 16px 0 0;
+        padding-bottom: calc(16px + var(--safe-bottom));
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>Ficena</h1>
+      <span>456 of the 23rd Era</span>
+    </div>
+
+    <div class="map-switcher" role="group" aria-label="Map layer">
+      <button id="btnPolitical" class="active" type="button">Political</button>
+      <button id="btnClimate" type="button">Climate</button>
+    </div>
+
+    <div class="top-actions">
+      <button id="btnLabels" class="btn" type="button">Labels</button>
+      <button id="btnTimeline" class="btn hide-sm" type="button">History</button>
+      <button id="btnAdjust" class="btn" type="button">Adjust Pins</button>
+      <button id="btnExportPins" class="btn" type="button">Save</button>
+    </div>
+  </header>
+
+  <nav class="filterbar" id="filterBar">
+    <input id="searchInput" class="search-input" type="search" placeholder="Search places..." />
+    <button class="chip active" data-faction="All" type="button">All</button>
+    <button class="chip" data-faction="Commonwealth" type="button">Commonwealth</button>
+    <button class="chip" data-faction="The Empire" type="button">Empire</button>
+    <button class="chip" data-faction="Elven Dominion" type="button">Elven Dominion</button>
+    <button class="chip" data-faction="Sinaian Dwarves" type="button">Sinaian Dwarves</button>
+    <button class="chip" data-faction="Shurish Dwarves" type="button">Shurish Dwarves</button>
+    <button class="chip" data-faction="Orc Kingdom" type="button">Orc Kingdom</button>
+    <button class="chip" data-faction="Islands" type="button">Islands</button>
+  </nav>
+
+  <canvas id="mapCanvas"></canvas>
+
+  <div class="controls">
+    <button id="zoomIn" class="icon-btn" type="button" title="Zoom in">+</button>
+    <button id="zoomOut" class="icon-btn" type="button" title="Zoom out">−</button>
+    <button id="zoomReset" class="icon-btn" type="button" title="Fit map">⌖</button>
+  </div>
+
+  <div id="adjustBanner" class="adjust-banner">
+    <span>Drag any pin to move it. Tap <strong>Save</strong> when done.</span>
+  </div>
+
+  <aside id="infoDrawer" class="drawer" aria-live="polite">
+    <div class="drawer-header">
+      <div>
+        <h2 id="locName"></h2>
+        <div id="locMeta" class="drawer-meta"></div>
+      </div>
+      <button id="drawerClose" class="drawer-close" type="button">×</button>
+    </div>
+    <p id="locDesc"></p>
+    <div id="locCoords" class="coords-pill"></div>
+  </aside>
+
+  <div id="missingOverlay" class="missing-overlay">
+    <div class="card">
+      <h2>Map Image Not Found</h2>
+      <p id="missingMsg">
+        Make sure your map image is uploaded right next to <strong>index.html</strong> on GitHub and matches the filename inside <strong>MAP_CONFIG</strong>. You can also load one temporarily from your device below.
+      </p>
+      <div class="file-row">
+        <label class="file-btn">
+          Load Political Map
+          <input id="localPoliticalInput" type="file" accept="image/*" />
+        </label>
+        <label class="file-btn secondary">
+          Load Climate Map
+          <input id="localClimateInput" type="file" accept="image/*" />
+        </label>
+      </div>
+      <button id="dismissMissing" class="btn" type="button">Close</button>
+    </div>
+  </div>
+
+  <div id="historyModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>World History</h2>
+        <button id="historyClose" class="drawer-close" type="button">×</button>
+      </div>
+      <div id="timelineList"></div>
+    </div>
+  </div>
+
+  <div id="exportModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Export Updated Pin Coordinates</h2>
+        <button id="exportClose" class="drawer-close" type="button">×</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.45;">
+        Copy this updated pin list and paste it into chat (or replace <code>DEFAULT_LOCATIONS</code> inside <code>index.html</code>) to lock your moved pins in permanently for all players.
+      </p>
+      <textarea id="exportTextarea" class="export-box" readonly></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;">
+        <button id="copyExportBtn" class="btn active" type="button">Copy JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       MAP_CONFIG — EDIT THESE FILENAMES TO MATCH YOUR UPLOADED GITHUB FILES
+       Exact spelling, uppercase/lowercase, and extension matter!
+       ===================================================================== */
+    const MAP_CONFIG = {
+      political: "political.jpg",
+      climate: "climate.jpg"
+    };
+
+    const FACTION_COLORS = {
+      "Commonwealth": "#58a6ff",
+      "The Empire": "#d96b6b",
+      "Elven Dominion": "#58c47a",
+      "Sinaian Dwarves": "#c9965b",
+      "Shurish Dwarves": "#9aa8b8",
+      "Orc Kingdom": "#b072d9",
+      "Islands": "#4fd1c5"
+    };
+
+    const DEFAULT_LOCATIONS = [
+      // North — Commonwealth
+      { id: "babel", name: "Babel", faction: "Commonwealth", type: "Capital", x: 35.0, y: 20.0, desc: "Capital of the Multi-Racial Commonwealth and a democracy of ~100,000 residents. Home to branches of the Adventurers, Mages, and Thieves Guilds." },
+      { id: "tyre", name: "Tyre", faction: "Commonwealth", type: "Aquatic City", x: 25.8, y: 18.0, desc: "An aquatic city in the Bay of Galilee inhabited by Merfolk and Koa-Toa (~20,000 population)." },
+      { id: "joppa", name: "Joppa", faction: "Commonwealth", type: "Port Town", x: 22.0, y: 22.5, desc: "A coastal fishing town on the Erythrean Sea, home to Ficena's most skilled seamen and the realm's largest fish importer." },
+      { id: "jericho", name: "Jericho", faction: "Commonwealth", type: "Town", x: 40.5, y: 26.5, desc: "A vacation community of 60+ residents in the Jordan Valley, run and inhabited primarily by gnomes and satyrs." },
+      { id: "mamre-plains", name: "Mamre Plains", faction: "Commonwealth", type: "Settlement", x: 31.5, y: 26.0, desc: "Home to a halfling community near the Oak of Mamre and neighboring fairies." },
+      { id: "capernaum", name: "Capernaum", faction: "Commonwealth", type: "Town", x: 28.0, y: 13.5, desc: "An independent Dragonborn town in northern Ficena." },
+      { id: "bay-of-galilee", name: "Bay of Galilee", faction: "Commonwealth", type: "Waterway", x: 24.5, y: 16.5, desc: "A major northern bay feeding out into the Erythrean Sea." },
+      { id: "jordan-valley", name: "Jordan Valley", faction: "Commonwealth", type: "Region", x: 39.5, y: 23.0, desc: "A sheltered valley where many magical creatures took refuge after The Turning." },
+
+      // Central — The Empire
+      { id: "smyrna", name: "Smyrna", faction: "The Empire", type: "Capital", x: 46.5, y: 45.0, desc: "Monarchical capital of The Empire (~100,000 population) situated on Lake Antioch, ruled by King Jonas Keller." },
+      { id: "bochim", name: "Bochim", faction: "The Empire", type: "Town", x: 38.5, y: 38.5, desc: "An Imperial town south of Babel along the edge of the Axial Forest." },
+      { id: "elim", name: "Elim", faction: "The Empire", type: "Mining Base", x: 36.0, y: 52.0, desc: "A high-altitude mining base in Imperial territory." },
+      { id: "lydia", name: "Lydia", faction: "The Empire", type: "Town", x: 55.5, y: 48.0, desc: "An Imperial town positioned along the river bridges toward the Wastelands road." },
+      { id: "lake-antioch", name: "Lake of Antioch", faction: "The Empire", type: "Waterway", x: 50.0, y: 47.0, desc: "Large central lake bordering The Empire, Elven Dominion, and Orc Kingdom. Contains the sunken ruins of Lumeria." },
+      { id: "axial-forest", name: "Axial Forest", faction: "The Empire", type: "Forest", x: 39.0, y: 43.0, desc: "A dense woodland in central Ficena." },
+      { id: "eshkol", name: "Valley of Eshkol", faction: "The Empire", type: "Valley", x: 42.0, y: 56.0, desc: "Also called the Eshkol Forest; a southern valley within Imperial lands." },
+      { id: "zion-mountains", name: "Zion Mountains", faction: "The Empire", type: "Mountains", x: 34.0, y: 45.0, desc: "A mountain range separating central Ficena from western Ficena." },
+
+      // South — Elven Dominion
+      { id: "ophir", name: "Ophir", faction: "Elven Dominion", type: "Major City", x: 36.5, y: 74.0, desc: "Controls the Port of Ophir, the primary gateway to the offshore island of Eden. Hosts branches of all three major guilds." },
+      { id: "sidon", name: "Sidon", faction: "Elven Dominion", type: "Port City", x: 25.0, y: 69.0, desc: "Elven coastal city providing supplies and sea access to the wizard island of Cana." },
+      { id: "ashdod", name: "Ashdod", faction: "Elven Dominion", type: "City", x: 51.0, y: 64.0, desc: "Key Lake Antioch thoroughfare linking the Elven Dominion toward Shur-Tor." },
+      { id: "haran", name: "Haran", faction: "Elven Dominion", type: "Town", x: 43.0, y: 68.0, desc: "A southern settlement within the Elven Dominion." },
+      { id: "judean-desert", name: "Judean Desert", faction: "Elven Dominion", type: "Desert", x: 44.5, y: 74.5, desc: "An arid stretch spanning the southern interior." },
+
+      // West — Sinaian Dwarves
+      { id: "petra", name: "Petra", faction: "Sinaian Dwarves", type: "Capital", x: 19.5, y: 48.0, desc: "Dwarven stronghold carved directly into the Sinai Mountains. Houses branches of the Adventurers, Mages, and Thieves Guilds." },
+      { id: "sinai-mountains", name: "Sinai Mountains", faction: "Sinaian Dwarves", type: "Mountains", x: 20.5, y: 43.0, desc: "Western mountain range controlled by the Sinaian Dwarves." },
+
+      // Southeast — Shurish Dwarves
+      { id: "shur-tor", name: "Shur-Tor", faction: "Shurish Dwarves", type: "Capital", x: 64.0, y: 72.0, desc: "Secluded stronghold of the Shurish Dwarves inside the Shur Mountains." },
+      { id: "shur-mountains", name: "Shur Mountains", faction: "Shurish Dwarves", type: "Mountains", x: 66.5, y: 75.0, desc: "Cold, snowy mountain range whose meltwater feeds the Tigris and Euphrates rivers." },
+
+      // East — Orc Kingdom
+      { id: "sodom", name: "Sodom", faction: "Orc Kingdom", type: "Stronghold", x: 74.0, y: 45.0, desc: "Major Orcish stronghold near The Ebony Pass." },
+      { id: "gomorrah", name: "Gomorrah", faction: "Orc Kingdom", type: "Coastal Town", x: 84.0, y: 48.0, desc: "Eastern coastal town in The Wastelands, known as a refuge for Tieflings." },
+      { id: "golgotha", name: "Mount Golgotha", faction: "Orc Kingdom", type: "Volcano", x: 78.0, y: 36.0, desc: "The volcano whose eruption 900 years ago covered the eastern plains in ash." },
+      { id: "wastelands", name: "The Wastelands", faction: "Orc Kingdom", type: "Region", x: 76.0, y: 52.0, desc: "Ash-covered plains inhabited primarily by the Orc Kingdom since the Golgotha Eruption." },
+
+      // Islands
+      { id: "eden", name: "Eden", faction: "Islands", type: "Island", x: 35.0, y: 89.0, desc: "An ethereal offshore island reachable through the Port of Ophir." },
+      { id: "cana", name: "Cana", faction: "Islands", type: "Island", x: 14.0, y: 77.0, desc: "Arcane island known for its wizard college, bioluminescent forest, and living ruins." },
+      { id: "tanniyn", name: "Isle of Tanniyn", faction: "Islands", type: "Island", x: 11.0, y: 33.0, desc: "A remote island shrouded in legend across the western waters." }
+    ];
+
+    const WORLD_HISTORY = [
+      { title: "The Babel Accord", time: "321 of the 16th Era (7,135 Years Ago)", desc: "Leaders of humans, elves, dwarves, orcs, and magical beings gathered in Babel to establish clear territorial boundaries and trade agreements, stabilizing Ficena for thousands of years." },
+      { title: "The Heroic Sacrifice of Elara the Silent", time: "312 of the 18th Era (5,144 Years Ago)", desc: "Apprentice mage Elara contained a catastrophic gas pocket explosion beneath the Sinai Mountains, saving thousands of Sinaian Dwarves." },
+      { title: "The Golgotha Eruption", time: "556 of the 22nd Era (900 Years Ago)", desc: "Mount Golgotha erupted, blanketing much of eastern Ficena in ash and forming The Wastelands, later occupied by the Orc Kingdom." },
+      { title: "The Turning", time: "556 of the 22nd Era (900 Years Ago)", desc: "Following the eruption, displaced magical creatures fled west into Central Ficena. Rising strain led mankind to drive many into the Jordan Valley while salting Lake Antioch with anti-magic iron anchors." }
+    ];
+
+    // Load saved pin tweaks from browser storage if present
+    let locations = JSON.parse(JSON.stringify(DEFAULT_LOCATIONS));
+    try {
+      const savedPins = localStorage.getItem("ficena_pins_v1");
+      if (savedPins) {
+        const map = JSON.parse(savedPins);
+        locations.forEach(loc => {
+          if (map[loc.id]) { loc.x = map[loc.id].x; loc.y = map[loc.id].y; }
+        });
+      }
+    } catch (_) {}
+
+    // App state
+    let activeLayer = "political";
+    let showLabels = false;
+    let adjustMode = false;
+    let activeFaction = "All";
+    let searchQuery = "";
+    let selectedId = null;
+    let draggingPin = null;
+
+    // Images
+    const images = { political: null, climate: null };
+    const imageFailed = { political: false, climate: false };
+
+    function loadConfiguredImage(layer, url) {
+      if (!url) {
+        imageFailed[layer] = true;
+        checkMissingBanner();
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        images[layer] = img;
+        imageFailed[layer] = false;
+        if (layer === activeLayer) {
+          fitToScreen();
+          document.getElementById("missingOverlay").classList.remove("show");
+        }
+        draw();
+      };
+      img.onerror = () => {
+        imageFailed[layer] = true;
+        checkMissingBanner();
+      };
+      img.src = url;
+    }
+
+    function checkMissingBanner() {
+      if (!images[activeLayer] && imageFailed[activeLayer]) {
+        const tried = MAP_CONFIG[activeLayer] || "(none set)";
+        document.getElementById("missingMsg").innerHTML =
+          `Could not find <strong>${tried}</strong> next to <code>index.html</code>. Check the exact filename, capitalization, and extension on GitHub—or load your map image locally below.`;
+        document.getElementById("missingOverlay").classList.add("show");
+      }
+    }
+
+    // Canvas & camera
+    const canvas = document.getElementById("mapCanvas");
+    const ctx = canvas.getContext("2d");
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let cam = { x: 0, y: 0, scale: 1 };
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!images[activeLayer]) draw();
+      else { fitToScreen(); draw(); }
+    }
+
+    function fitToScreen() {
+      const img = images[activeLayer];
+      if (!img) return;
+      const topPad = 96;
+      const availH = Math.max(200, viewH - topPad - 12);
+      const scaleX = viewW / img.width;
+      const scaleY = availH / img.height;
+      cam.scale = Math.min(scaleX, scaleY) * 0.96;
+      cam.x = (viewW - img.width * cam.scale) / 2;
+      cam.y = topPad + (availH - img.height * cam.scale) / 2;
+      draw();
+    }
+
+    function getFiltered() {
+      const q = searchQuery.trim().toLowerCase();
+      return locations.filter(l => {
+        if (activeFaction !== "All" && l.faction !== activeFaction) return false;
+        if (q && !l.name.toLowerCase().includes(q) && !l.desc.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function screenToPercent(sx, sy) {
+      const img = images[activeLayer];
+      if (!img) return null;
+      const ix = (sx - cam.x) / cam.scale;
+      const iy = (sy - cam.y) / cam.scale;
+      return {
+        x: Math.max(0, Math.min(100, (ix / img.width) * 100)),
+        y: Math.max(0, Math.min(100, (iy / img.height) * 100))
+      };
+    }
+
+    function percentToScreen(px, py) {
+      const img = images[activeLayer];
+      if (!img) return null;
+      return {
+        x: cam.x + (px / 100) * img.width * cam.scale,
+        y: cam.y + (py / 100) * img.height * cam.scale
+      };
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, viewW, viewH);
+      ctx.fillStyle = "#0f1419";
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      const img = images[activeLayer];
+      if (!img) return;
+
+      ctx.drawImage(img, cam.x, cam.y, img.width * cam.scale, img.height * cam.scale);
+
+      const filtered = getFiltered();
+      for (const loc of filtered) {
+        const pt = percentToScreen(loc.x, loc.y);
+        if (!pt) continue;
+        const isSel = loc.id === selectedId;
+        const r = isSel ? 9 : 6.5;
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r + 2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(15,20,25,0.85)";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = FACTION_COLORS[loc.faction] || "#e0b35a";
+        ctx.fill();
+
+        if (isSel || loc.id === "tyre") {
+          ctx.lineWidth = isSel ? 2.5 : 1.5;
+          ctx.strokeStyle = isSel ? "#fff" : "#e8f6ff";
+          ctx.stroke();
+        }
+
+        if (showLabels || isSel) {
+          ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textBaseline = "middle";
+          const tx = pt.x + r + 6;
+          const ty = pt.y;
+          const tw = ctx.measureText(loc.name).width;
+          ctx.fillStyle = "rgba(15,20,25,0.82)";
+          ctx.fillRect(tx - 4, ty - 9, tw + 8, 18);
+          ctx.fillStyle = "#f2f6fa";
+          ctx.fillText(loc.name, tx, ty);
+        }
+      }
+    }
+
+    function findPinAt(sx, sy) {
+      const filtered = getFiltered();
+      for (let i = filtered.length - 1; i >= 0; i--) {
+        const pt = percentToScreen(filtered[i].x, filtered[i].y);
+        if (!pt) continue;
+        if (Math.hypot(pt.x - sx, pt.y - sy) <= 18) return filtered[i];
+      }
+      return null;
+    }
+
+    function openLocation(loc) {
+      selectedId = loc.id;
+      document.getElementById("locName").textContent = loc.name;
+      document.getElementById("locMeta").textContent = `${loc.faction} · ${loc.type}`;
+      document.getElementById("locDesc").textContent = loc.desc;
+      document.getElementById("locCoords").textContent = `Pin: x ${loc.x.toFixed(1)}%, y ${loc.y.toFixed(1)}%`;
+      document.getElementById("infoDrawer").classList.add("open");
+      draw();
+    }
+
+    // Pointer / touch pan, pinch zoom, pin drag
+    let isPanning = false;
+    let moved = false;
+    let panStart = { x: 0, y: 0 };
+    let pointers = new Map();
+    let lastPinchDist = null;
+
+    canvas.addEventListener("pointerdown", e => {
+      canvas.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      moved = false;
+
+      if (pointers.size === 2) {
+        isPanning = false;
+        draggingPin = null;
+        const pts = [...pointers.values()];
+        lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        return;
+      }
+
+      if (adjustMode) {
+        const hit = findPinAt(e.clientX, e.clientY);
+        if (hit) { draggingPin = hit; return; }
+      }
+      isPanning = true;
+      panStart = { x: e.clientX - cam.x, y: e.clientY - cam.y };
+    });
+
+    canvas.addEventListener("pointermove", e => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pointers.size === 2) {
+        const pts = [...pointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const midY = (pts[0].y + pts[1].y) / 2;
+        if (lastPinchDist && dist > 0) zoomAt(midX, midY, dist / lastPinchDist);
+        lastPinchDist = dist;
+        return;
+      }
+
+      if (draggingPin) {
+        moved = true;
+        const pct = screenToPercent(e.clientX, e.clientY);
+        if (pct) {
+          draggingPin.x = Math.round(pct.x * 10) / 10;
+          draggingPin.y = Math.round(pct.y * 10) / 10;
+          draw();
+        }
+        return;
+      }
+
+      if (isPanning) {
+        moved = true;
+        cam.x = e.clientX - panStart.x;
+        cam.y = e.clientY - panStart.y;
+        draw();
+      }
+    });
+
+    function endPointer(e) {
+      if (draggingPin) {
+        try {
+          const map = {};
+          locations.forEach(l => { map[l.id] = { x: l.x, y: l.y }; });
+          localStorage.setItem("ficena_pins_v1", JSON.stringify(map));
+        } catch (_) {}
+        draggingPin = null;
+      } else if (!moved && pointers.size === 1) {
+        const hit = findPinAt(e.clientX, e.clientY);
+        if (hit) openLocation(hit);
+        else { selectedId = null; document.getElementById("infoDrawer").classList.remove("open"); draw(); }
+      }
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) lastPinchDist = null;
+      isPanning = false;
+    }
+    canvas.addEventListener("pointerup", endPointer);
+    canvas.addEventListener("pointercancel", endPointer);
+
+    function zoomAt(cx, cy, factor) {
+      const next = Math.max(0.15, Math.min(8, cam.scale * factor));
+      const ratio = next / cam.scale;
+      cam.x = cx - (cx - cam.x) * ratio;
+      cam.y = cy - (cy - cam.y) * ratio;
+      cam.scale = next;
+      draw();
+    }
+
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 0.89);
+    }, { passive: false });
+
+    // UI wiring
+    document.getElementById("zoomIn").onclick = () => zoomAt(viewW / 2, viewH / 2, 1.25);
+    document.getElementById("zoomOut").onclick = () => zoomAt(viewW / 2, viewH / 2, 0.8);
