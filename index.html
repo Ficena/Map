@@ -855,3 +855,105 @@
     // UI wiring
     document.getElementById("zoomIn").onclick = () => zoomAt(viewW / 2, viewH / 2, 1.25);
     document.getElementById("zoomOut").onclick = () => zoomAt(viewW / 2, viewH / 2, 0.8);
+    document.getElementById("zoomReset").onclick = fitToScreen;
+    document.getElementById("drawerClose").onclick = () => {
+      selectedId = null;
+      document.getElementById("infoDrawer").classList.remove("open");
+      draw();
+    };
+
+    document.getElementById("btnPolitical").onclick = () => {
+      activeLayer = "political";
+      document.getElementById("btnPolitical").classList.add("active");
+      document.getElementById("btnClimate").classList.remove("active");
+      if (images.political) { document.getElementById("missingOverlay").classList.remove("show"); fitToScreen(); }
+      else checkMissingBanner();
+    };
+    document.getElementById("btnClimate").onclick = () => {
+      activeLayer = "climate";
+      document.getElementById("btnClimate").classList.add("active");
+      document.getElementById("btnPolitical").classList.remove("active");
+      if (images.climate) { document.getElementById("missingOverlay").classList.remove("show"); fitToScreen(); }
+      else checkMissingBanner();
+    };
+
+    document.getElementById("btnLabels").onclick = e => {
+      showLabels = !showLabels;
+      e.target.classList.toggle("active", showLabels);
+      draw();
+    };
+    document.getElementById("btnAdjust").onclick = e => {
+      adjustMode = !adjustMode;
+      e.target.classList.toggle("active", adjustMode);
+      document.getElementById("adjustBanner").classList.toggle("show", adjustMode);
+    };
+
+    document.getElementById("searchInput").oninput = e => {
+      searchQuery = e.target.value;
+      draw();
+    };
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.onclick = () => {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeFaction = chip.dataset.faction;
+        draw();
+      };
+    });
+
+    // Local fallback image uploaders
+    function bindLocalFile(inputId, layer) {
+      document.getElementById(inputId).addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            images[layer] = img;
+            imageFailed[layer] = false;
+            activeLayer = layer;
+            document.getElementById("btnPolitical").classList.toggle("active", layer === "political");
+            document.getElementById("btnClimate").classList.toggle("active", layer === "climate");
+            document.getElementById("missingOverlay").classList.remove("show");
+            fitToScreen();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    bindLocalFile("localPoliticalInput", "political");
+    bindLocalFile("localClimateInput", "climate");
+    document.getElementById("dismissMissing").onclick = () =>
+      document.getElementById("missingOverlay").classList.remove("show");
+
+    // History modal
+    document.getElementById("timelineList").innerHTML = WORLD_HISTORY.map(h =>
+      `<div class="timeline-item"><strong>${h.title}</strong><span>${h.time}</span><p>${h.desc}</p></div>`
+    ).join("");
+    document.getElementById("btnTimeline").onclick = () => document.getElementById("historyModal").classList.add("open");
+    document.getElementById("historyClose").onclick = () => document.getElementById("historyModal").classList.remove("open");
+
+    // Export pins modal
+    document.getElementById("btnExportPins").onclick = () => {
+      document.getElementById("exportTextarea").value = JSON.stringify(locations, null, 2);
+      document.getElementById("exportModal").classList.add("open");
+    };
+    document.getElementById("exportClose").onclick = () => document.getElementById("exportModal").classList.remove("open");
+    document.getElementById("copyExportBtn").onclick = () => {
+      const box = document.getElementById("exportTextarea");
+      box.select();
+      navigator.clipboard?.writeText(box.value);
+      document.getElementById("copyExportBtn").textContent = "Copied!";
+      setTimeout(() => { document.getElementById("copyExportBtn").textContent = "Copy JSON"; }, 1500);
+    };
+
+    // Init
+    window.addEventListener("resize", resize);
+    resize();
+    loadConfiguredImage("political", MAP_CONFIG.political);
+    loadConfiguredImage("climate", MAP_CONFIG.climate);
+  </script>
+</body>
+</html>
