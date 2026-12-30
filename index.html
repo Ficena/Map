@@ -197,6 +197,74 @@
     }
     .icon-btn:hover { background: var(--panel-2); }
 
+    /* Travel Calculator Panel */
+    .travel-panel {
+      position: fixed;
+      top: calc(98px + var(--safe-top));
+      left: 12px;
+      z-index: 32;
+      width: min(320px, calc(100vw - 24px));
+      background: rgba(23,30,38,0.96);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      display: none;
+    }
+    .travel-panel.open { display: block; }
+    .travel-panel h3 {
+      font-size: 14px;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .travel-panel select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      margin-bottom: 6px;
+      outline: none;
+    }
+    .travel-result {
+      background: #0d1217;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #dce4ec;
+    }
+    .travel-result strong { color: var(--accent); }
+    .travel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .travel-stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 4px;
+      text-align: center;
+    }
+    .travel-stat span {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .travel-stat b {
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
     /* Adjust mode banner */
     .adjust-banner {
       position: fixed;
@@ -463,6 +531,7 @@
     <div class="top-actions">
       <button id="btnLabels" class="btn" type="button">Labels</button>
       <button id="btnSessions" class="btn" type="button">Sessions</button>
+      <button id="btnTravel" class="btn" type="button">Travel</button>
       <button id="btnTimeline" class="btn hide-sm" type="button">History</button>
       <button id="btnAdjust" class="btn" type="button">Adjust Pins</button>
       <button id="btnExportPins" class="btn" type="button">Save</button>
@@ -488,6 +557,18 @@
     <button id="zoomIn" class="icon-btn" type="button" title="Zoom in">+</button>
     <button id="zoomOut" class="icon-btn" type="button" title="Zoom out">−</button>
     <button id="zoomReset" class="icon-btn" type="button" title="Fit map">⌖</button>
+  </div>
+
+  <div id="travelPanel" class="travel-panel">
+    <h3>
+      <span>Distance &amp; Travel</span>
+      <button id="travelClear" class="btn" type="button" style="padding:3px 8px;font-size:11px;">Clear</button>
+    </h3>
+    <select id="travelFrom"><option value="">Start location (or tap pin)</option></select>
+    <select id="travelTo"><option value="">Destination (or tap pin)</option></select>
+    <div id="travelResult" class="travel-result">
+      Tap two pins on the map—or pick them above—to measure distance and travel days.
+    </div>
   </div>
 
   <div id="adjustBanner" class="adjust-banner">
@@ -1166,6 +1247,12 @@
     let selectedId = null;
     let draggingPin = null;
 
+    // Travel calculator state (calibrated so Babel -> Bochim ≈ 100 miles)
+    const MAP_WIDTH_MILES = 435;
+    let travelMode = false;
+    let travelStart = null;
+    let travelEnd = null;
+
     // Images
     const images = { political: null, climate: null };
     const imageFailed = { political: false, climate: false };
@@ -1263,7 +1350,7 @@
     }
 
     function drawPinShape(x, y, r, loc, color, isSel) {
-      const t = (loc.type || "").toLowerCase();
+      const f = loc.faction;
 
       ctx.save();
       ctx.translate(x, y);
@@ -1278,7 +1365,7 @@
       ctx.strokeStyle = isSel ? "#ffffff" : "rgba(255,255,255,0.55)";
       ctx.lineWidth = isSel ? 2.5 : 1.2;
 
-      if (t.includes("capital")) {
+      if (f === "Commonwealth") {
         // 5-Point Star
         ctx.beginPath();
         for (let i = 0; i < 10; i++) {
@@ -1291,36 +1378,7 @@
         ctx.fill();
         ctx.stroke();
 
-      } else if (t.includes("waterway") || t.includes("river") || t.includes("sea") || t.includes("lake") || t === "port") {
-        // Double Wave Icon
-        ctx.strokeStyle = isSel ? "#ffffff" : color;
-        ctx.lineWidth = isSel ? 2.8 : 2.2;
-        ctx.lineCap = "round";
-        for (const dy of [-2.8, 2.8]) {
-          ctx.beginPath();
-          ctx.moveTo(-r + 0.5, dy);
-          ctx.quadraticCurveTo(-r / 2, dy - 3.5, 0, dy);
-          ctx.quadraticCurveTo(r / 2, dy + 3.5, r - 0.5, dy);
-          ctx.stroke();
-        }
-
-      } else if (t.includes("mountain") || t.includes("volcano")) {
-        // Triangle Peak
-        ctx.beginPath();
-        ctx.moveTo(0, -r - 1.5);
-        ctx.lineTo(r + 1.5, r - 0.5);
-        ctx.lineTo(-r - 1.5, r - 0.5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        if (t.includes("volcano")) {
-          ctx.beginPath();
-          ctx.arc(0, -r + 0.5, 2.2, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff7b3a";
-          ctx.fill();
-        }
-
-      } else if (t.includes("city")) {
+      } else if (f === "The Empire") {
         // Shield / Crest
         ctx.beginPath();
         ctx.moveTo(-r * 0.85, -r * 0.85);
@@ -1332,7 +1390,18 @@
         ctx.fill();
         ctx.stroke();
 
-      } else if (t.includes("stronghold") || t.includes("mining") || t.includes("settlement")) {
+      } else if (f === "Elven Dominion") {
+        // Diamond
+        ctx.beginPath();
+        ctx.moveTo(0, -r - 0.5);
+        ctx.lineTo(r + 0.5, 0);
+        ctx.lineTo(0, r + 0.5);
+        ctx.lineTo(-r - 0.5, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+      } else if (f === "Sinaian Dwarves") {
         // Hexagon
         ctx.beginPath();
         for (let i = 0; i < 6; i++) {
@@ -1346,7 +1415,17 @@
         ctx.fill();
         ctx.stroke();
 
-      } else if (t.includes("town")) {
+      } else if (f === "Shurish Dwarves") {
+        // Triangle Peak
+        ctx.beginPath();
+        ctx.moveTo(0, -r - 1.5);
+        ctx.lineTo(r + 1.5, r - 0.5);
+        ctx.lineTo(-r - 1.5, r - 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+      } else if (f === "Orc Kingdom") {
         // Rounded Square
         const s = r * 1.6;
         ctx.beginPath();
@@ -1354,33 +1433,7 @@
         ctx.fill();
         ctx.stroke();
 
-      } else if (t.includes("pass")) {
-        // Pass Chevrons (><)
-        ctx.strokeStyle = isSel ? "#ffffff" : color;
-        ctx.lineWidth = isSel ? 2.8 : 2.2;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.7, -r * 0.65);
-        ctx.lineTo(-r * 0.15, 0);
-        ctx.lineTo(-r * 0.7, r * 0.65);
-        ctx.moveTo(r * 0.7, -r * 0.65);
-        ctx.lineTo(r * 0.15, 0);
-        ctx.lineTo(r * 0.7, r * 0.65);
-        ctx.stroke();
-
-      } else if (t.includes("forest") || t.includes("valley") || t.includes("region") || t.includes("desert")) {
-        // Diamond
-        ctx.beginPath();
-        ctx.moveTo(0, -r - 0.5);
-        ctx.lineTo(r + 0.5, 0);
-        ctx.lineTo(0, r + 0.5);
-        ctx.lineTo(-r - 0.5, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-      } else if (t.includes("island")) {
+      } else if (f === "Islands") {
         // Double-Ring Circle
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
@@ -1390,6 +1443,19 @@
         ctx.arc(0, 0, r * 0.4, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(15,20,25,0.85)";
         ctx.fill();
+
+      } else if (f === "Waterways") {
+        // Double Wave Icon
+        ctx.strokeStyle = isSel ? "#ffffff" : color;
+        ctx.lineWidth = isSel ? 2.8 : 2.2;
+        ctx.lineCap = "round";
+        for (const dy of [-2.8, 2.8]) {
+          ctx.beginPath();
+          ctx.moveTo(-r + 0.5, dy);
+          ctx.quadraticCurveTo(-r / 2, dy - 3.5, 0, dy);
+          ctx.quadraticCurveTo(r / 2, dy + 3.5, r - 0.5, dy);
+          ctx.stroke();
+        }
 
       } else {
         // Default Circle
@@ -1412,11 +1478,31 @@
 
       ctx.drawImage(img, cam.x, cam.y, img.width * cam.scale, img.height * cam.scale);
 
+      // Draw travel route line if two points are chosen
+      if (travelStart && travelEnd) {
+        const p1 = percentToScreen(travelStart.x, travelStart.y);
+        const p2 = percentToScreen(travelEnd.x, travelEnd.y);
+        if (p1 && p2) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([8, 6]);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#e0b35a";
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+      }
+
       const filtered = getFiltered();
       for (const loc of filtered) {
         const pt = percentToScreen(loc.x, loc.y);
         if (!pt) continue;
-        const isSel = loc.id === selectedId;
+        const isSel = loc.id === selectedId ||
+          (travelStart && loc.id === travelStart.id) ||
+          (travelEnd && loc.id === travelEnd.id);
         const r = isSel ? 11 : 8.5;
         const color = FACTION_COLORS[loc.faction] || "#e0b35a";
 
@@ -1537,8 +1623,14 @@
         draggingPin = null;
       } else if (!moved && pointers.size === 1) {
         const hit = findPinAt(e.clientX, e.clientY);
-        if (hit) openLocation(hit);
-        else { selectedId = null; document.getElementById("infoDrawer").classList.remove("open"); draw(); }
+        if (hit) {
+          if (travelMode) selectTravelPin(hit);
+          else openLocation(hit);
+        } else {
+          selectedId = null;
+          document.getElementById("infoDrawer").classList.remove("open");
+          draw();
+        }
       }
       pointers.delete(e.pointerId);
       if (pointers.size < 2) lastPinchDist = null;
@@ -1767,6 +1859,87 @@
       navigator.clipboard?.writeText(box.value);
       document.getElementById("copyExportBtn").textContent = "Copied!";
       setTimeout(() => { document.getElementById("copyExportBtn").textContent = "Copy JSON"; }, 1500);
+    };
+
+    // Travel calculator wiring
+    const travelFromSel = document.getElementById("travelFrom");
+    const travelToSel = document.getElementById("travelTo");
+    const travelResult = document.getElementById("travelResult");
+
+    const sortedLocs = [...locations].sort((a, b) => a.name.localeCompare(b.name));
+    for (const loc of sortedLocs) {
+      travelFromSel.add(new Option(loc.name, loc.id));
+      travelToSel.add(new Option(loc.name, loc.id));
+    }
+
+    function formatDays(miles, perDay) {
+      const d = miles / perDay;
+      return d < 1 ? `${Math.round(d * 8)} hrs` : `${(Math.round(d * 2) / 2)} d`;
+    }
+
+    function updateTravelUI() {
+      travelFromSel.value = travelStart ? travelStart.id : "";
+      travelToSel.value = travelEnd ? travelEnd.id : "";
+
+      if (!travelStart || !travelEnd) {
+        travelResult.innerHTML = travelStart
+          ? `Start: <strong>${travelStart.name}</strong><br/>Now tap or select a destination.`
+          : `Tap two pins on the map—or pick them above—to measure distance and travel days.`;
+        draw();
+        return;
+      }
+
+      const img = images[activeLayer] || { width: 1000, height: 750 };
+      const aspect = img.height / img.width;
+      const dx = travelEnd.x - travelStart.x;
+      const dy = (travelEnd.y - travelStart.y) * aspect;
+      const distPct = Math.hypot(dx, dy);
+      const miles = Math.round((distPct / 100) * MAP_WIDTH_MILES);
+
+      travelResult.innerHTML = `
+        <strong>${travelStart.name}</strong> → <strong>${travelEnd.name}</strong><br/>
+        Approx. distance: <strong>${miles.toLocaleString()} miles</strong>
+        <div class="travel-grid">
+          <div class="travel-stat"><span>Fast (30/d)</span><b>${formatDays(miles, 30)}</b></div>
+          <div class="travel-stat"><span>Normal (24/d)</span><b>${formatDays(miles, 24)}</b></div>
+          <div class="travel-stat"><span>Slow (18/d)</span><b>${formatDays(miles, 18)}</b></div>
+        </div>
+      `;
+      draw();
+    }
+
+    function selectTravelPin(loc) {
+      if (!travelStart || (travelStart && travelEnd)) {
+        travelStart = loc;
+        travelEnd = null;
+      } else if (loc.id !== travelStart.id) {
+        travelEnd = loc;
+      }
+      updateTravelUI();
+    }
+
+    document.getElementById("btnTravel").onclick = e => {
+      travelMode = !travelMode;
+      e.target.classList.toggle("active", travelMode);
+      document.getElementById("travelPanel").classList.toggle("open", travelMode);
+      if (travelMode) {
+        selectedId = null;
+        document.getElementById("infoDrawer").classList.remove("open");
+      }
+      draw();
+    };
+    document.getElementById("travelClear").onclick = () => {
+      travelStart = null;
+      travelEnd = null;
+      updateTravelUI();
+    };
+    travelFromSel.onchange = () => {
+      travelStart = locations.find(l => l.id === travelFromSel.value) || null;
+      updateTravelUI();
+    };
+    travelToSel.onchange = () => {
+      travelEnd = locations.find(l => l.id === travelToSel.value) || null;
+      updateTravelUI();
     };
 
     // Init
