@@ -14,6 +14,7 @@
       --muted: #98a6b5;
       --accent: #e0b35a;
       --accent-dark: #b88a32;
+      --teal: #5eead4;
       --danger: #d96b6b;
       --radius: 12px;
       --safe-top: env(safe-area-inset-top, 0px);
@@ -107,6 +108,11 @@
       color: #14191e;
       border-color: var(--accent);
     }
+    .btn.active-teal {
+      background: var(--teal);
+      color: #0f1419;
+      border-color: var(--teal);
+    }
 
     /* Filter strip */
     .filterbar {
@@ -165,6 +171,7 @@
       z-index: 1;
     }
     #mapCanvas:active { cursor: grabbing; }
+    #mapCanvas.measuring { cursor: crosshair; }
 
     /* Zoom / utility controls */
     .controls {
@@ -192,8 +199,8 @@
     }
     .icon-btn:hover { background: var(--panel-2); }
 
-    /* Travel Calculator Panel */
-    .travel-panel {
+    /* Floating Tool Panels (Travel & Measure) */
+    .tool-panel {
       position: fixed;
       top: calc(98px + var(--safe-top));
       left: 12px;
@@ -206,16 +213,19 @@
       box-shadow: 0 10px 28px rgba(0,0,0,0.45);
       display: none;
     }
-    .travel-panel.open { display: block; }
-    .travel-panel h3 {
+    .tool-panel.open { display: block; }
+    .tool-panel.measure-theme { border-color: var(--teal); }
+    .tool-panel h3 {
       font-size: 14px;
       color: var(--accent);
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
-    .travel-panel select {
+    .tool-panel.measure-theme h3 { color: var(--teal); }
+    .tool-panel select {
       width: 100%;
       background: var(--panel-2);
       color: var(--text);
@@ -232,7 +242,7 @@
       gap: 5px;
       margin: 6px 0 4px;
     }
-    .preset-btn {
+    .preset-btn, .m-preset-btn {
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--muted);
@@ -243,11 +253,16 @@
       cursor: pointer;
       text-align: center;
     }
-    .preset-btn:hover { color: var(--text); }
+    .preset-btn:hover, .m-preset-btn:hover { color: var(--text); }
     .preset-btn.active {
       border-color: var(--accent);
       color: #14191e;
       background: var(--accent);
+    }
+    .m-preset-btn.active {
+      border-color: var(--teal);
+      color: #0f1419;
+      background: var(--teal);
     }
     .roundtrip-row {
       display: flex;
@@ -282,6 +297,7 @@
       color: #dce4ec;
     }
     .travel-result strong { color: var(--accent); }
+    .measure-theme .travel-result strong { color: var(--teal); }
     .travel-route-chain {
       font-size: 11px;
       color: var(--muted);
@@ -545,6 +561,7 @@
       <button id="btnLabels" class="btn" type="button">Labels</button>
       <button id="btnSessions" class="btn" type="button">Sessions</button>
       <button id="btnTravel" class="btn" type="button">Travel</button>
+      <button id="btnMeasure" class="btn" type="button">Measure</button>
       <button id="btnTimeline" class="btn hide-sm" type="button">History</button>
     </div>
   </header>
@@ -570,7 +587,8 @@
     <button id="zoomReset" class="icon-btn" type="button" title="Fit map">⌖</button>
   </div>
 
-  <div id="travelPanel" class="travel-panel">
+  <!-- Road & Sea Travel Panel -->
+  <div id="travelPanel" class="tool-panel">
     <h3>
       <span>Road &amp; Sea Travel</span>
       <button id="travelClear" class="btn" type="button" style="padding:3px 8px;font-size:11px;">Clear</button>
@@ -592,6 +610,28 @@
 
     <div id="travelResult" class="travel-result">
       Tap two connected locations on the map—or pick them above—to find the shortest road/sea route.
+    </div>
+  </div>
+
+  <!-- Custom Off-Road Measure Panel -->
+  <div id="measurePanel" class="tool-panel measure-theme">
+    <h3>
+      <span>Off-Road Ruler</span>
+      <div style="display:flex;gap:5px;">
+        <button id="measureUndo" class="btn" type="button" style="padding:3px 8px;font-size:11px;">Undo</button>
+        <button id="measureClear" class="btn" type="button" style="padding:3px 8px;font-size:11px;">Clear</button>
+      </div>
+    </h3>
+
+    <div class="speed-presets" role="group" aria-label="Off-road speed presets">
+      <button class="m-preset-btn active" data-preset="foot" type="button">On Foot (24/d)</button>
+      <button class="m-preset-btn" data-preset="horse" type="button">Horseback (36/d)</button>
+      <button class="m-preset-btn" data-preset="wagon" type="button">Wagon (18/d)</button>
+      <button class="m-preset-btn" data-preset="march" type="button">Forced March (30/d)</button>
+    </div>
+
+    <div id="measureResult" class="travel-result">
+      Tap anywhere on the map to drop waypoints and measure custom off-road distance.
     </div>
   </div>
 
@@ -660,6 +700,11 @@
       political: "Ficena Political.jpeg",
       climate: "Ficena Climate.jpg"
     };
+
+    /* =====================================================================
+       MAP SCALE (Miles per 1% of map coordinate distance, calibrated to Ficena roads)
+       ===================================================================== */
+    const MILES_PER_PERCENT = 13.5;
 
     /* =====================================================================
        GOOGLE SHEET LIVE SESSION LOG
@@ -869,13 +914,16 @@
     let searchQuery = "";
     let selectedId = null;
 
-    // Travel calculator state
+    // Travel & Measure state
     let travelMode = false;
     let travelStart = null;
     let travelEnd = null;
     let activeRoute = null;
     let activePreset = "foot";
     let isRoundTrip = false;
+
+    let measureMode = false;
+    let measurePoints = [];
 
     // Dijkstra shortest-path solver
     function findShortestRoute(startId, endId) {
@@ -1008,6 +1056,17 @@
         if (q && !l.name.toLowerCase().includes(q) && !l.desc.toLowerCase().includes(q)) return false;
         return true;
       });
+    }
+
+    function screenToPercent(sx, sy) {
+      const img = images[activeLayer];
+      if (!img) return null;
+      const ix = (sx - cam.x) / cam.scale;
+      const iy = (sy - cam.y) / cam.scale;
+      return {
+        x: Math.max(0, Math.min(100, (ix / img.width) * 100)),
+        y: Math.max(0, Math.min(100, (iy / img.height) * 100))
+      };
     }
 
     function percentToScreen(px, py) {
@@ -1151,6 +1210,57 @@
         ctx.restore();
       }
 
+      // Draw custom off-road ruler line and segment mileage badges
+      if (measureMode && measurePoints.length) {
+        ctx.save();
+        ctx.strokeStyle = "#5eead4";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 5]);
+        ctx.beginPath();
+        measurePoints.forEach(([wx, wy], i) => {
+          const wp = percentToScreen(wx, wy);
+          if (!wp) return;
+          if (i === 0) ctx.moveTo(wp.x, wp.y); else ctx.lineTo(wp.x, wp.y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Segment distance labels
+        ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 1; i < measurePoints.length; i++) {
+          const [x1, y1] = measurePoints[i - 1];
+          const [x2, y2] = measurePoints[i];
+          const p1 = percentToScreen(x1, y1);
+          const p2 = percentToScreen(x2, y2);
+          if (!p1 || !p2) continue;
+          const segMiles = Math.round(Math.hypot(x2 - x1, y2 - y1) * MILES_PER_PERCENT);
+          const mx = (p1.x + p2.x) / 2;
+          const my = (p1.y + p2.y) / 2;
+          const label = `${segMiles} mi`;
+          const tw = ctx.measureText(label).width;
+          ctx.fillStyle = "rgba(15,20,25,0.88)";
+          ctx.fillRect(mx - tw / 2 - 4, my - 8, tw + 8, 16);
+          ctx.fillStyle = "#5eead4";
+          ctx.fillText(label, mx, my);
+        }
+
+        // Waypoint dots
+        measurePoints.forEach(([wx, wy], idx) => {
+          const wp = percentToScreen(wx, wy);
+          if (!wp) return;
+          ctx.beginPath();
+          ctx.arc(wp.x, wp.y, idx === 0 || idx === measurePoints.length - 1 ? 6 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#5eead4";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#0f1419";
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
       const filtered = getFiltered();
       for (const loc of filtered) {
         const pt = percentToScreen(loc.x, loc.y);
@@ -1239,14 +1349,26 @@
 
     function endPointer(e) {
       if (!moved && pointers.size === 1) {
-        const hit = findPinAt(e.clientX, e.clientY);
-        if (hit) {
-          if (travelMode) selectTravelPin(hit);
-          else openLocation(hit);
+        if (measureMode) {
+          // Snap cleanly to a pin if clicked near one, otherwise use exact map point
+          const hit = findPinAt(e.clientX, e.clientY);
+          if (hit) {
+            measurePoints.push([hit.x, hit.y]);
+          } else {
+            const pct = screenToPercent(e.clientX, e.clientY);
+            if (pct) measurePoints.push([Math.round(pct.x * 10) / 10, Math.round(pct.y * 10) / 10]);
+          }
+          updateMeasureUI();
         } else {
-          selectedId = null;
-          document.getElementById("infoDrawer").classList.remove("open");
-          draw();
+          const hit = findPinAt(e.clientX, e.clientY);
+          if (hit) {
+            if (travelMode) selectTravelPin(hit);
+            else openLocation(hit);
+          } else {
+            selectedId = null;
+            document.getElementById("infoDrawer").classList.remove("open");
+            draw();
+          }
         }
       }
       pointers.delete(e.pointerId);
@@ -1454,6 +1576,12 @@
       return d < 1 ? `${Math.max(1, Math.round(d * 8))} hrs` : `${(Math.round(d * 2) / 2)} d`;
     }
 
+    function syncPresetButtons() {
+      document.querySelectorAll(".preset-btn, .m-preset-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.preset === activePreset);
+      });
+    }
+
     function updateTravelUI() {
       travelFromSel.value = travelStart ? travelStart.id : "";
       travelToSel.value = travelEnd ? travelEnd.id : "";
@@ -1507,6 +1635,54 @@
       draw();
     }
 
+    function updateMeasureUI() {
+      const box = document.getElementById("measureResult");
+      if (measurePoints.length === 0) {
+        box.innerHTML = `Tap anywhere on the map to drop waypoints and measure custom off-road distance.`;
+        draw();
+        return;
+      }
+      if (measurePoints.length === 1) {
+        box.innerHTML = `<strong>Start point placed</strong> (${measurePoints[0][0]}%, ${measurePoints[0][1]}%)<br/>Tap another spot on the map to measure distance.`;
+        draw();
+        return;
+      }
+
+      let pathDistPct = 0;
+      for (let i = 1; i < measurePoints.length; i++) {
+        const [x1, y1] = measurePoints[i - 1];
+        const [x2, y2] = measurePoints[i];
+        pathDistPct += Math.hypot(x2 - x1, y2 - y1);
+      }
+      const [sx, sy] = measurePoints[0];
+      const [ex, ey] = measurePoints[measurePoints.length - 1];
+      const directDistPct = Math.hypot(ex - sx, ey - sy);
+
+      const totalMiles = Math.round(pathDistPct * MILES_PER_PERCENT);
+      const directMiles = Math.round(directDistPct * MILES_PER_PERCENT);
+      const preset = SPEED_PRESETS[activePreset] || SPEED_PRESETS.foot;
+
+      // Difficult terrain (forests/mountains/swamp) halves travel speed
+      const normDays = totalMiles / preset.land;
+      const roughDays = totalMiles / (preset.land * 0.5);
+      const fastDays = totalMiles / preset.fast;
+
+      const directNote = measurePoints.length > 2
+        ? ` · Straight line: ${directMiles.toLocaleString()} mi`
+        : "";
+
+      box.innerHTML = `
+        Total Distance: <strong>${totalMiles.toLocaleString()} miles</strong>
+        <div class="travel-route-chain">${measurePoints.length} waypoints · ${preset.label}${directNote}</div>
+        <div class="travel-grid">
+          <div class="travel-stat"><span>Clear (${preset.land}/d)</span><b>${formatDaysValue(normDays)}</b></div>
+          <div class="travel-stat"><span>Rough ½ (${preset.land / 2}/d)</span><b>${formatDaysValue(roughDays)}</b></div>
+          <div class="travel-stat"><span>Fast (${preset.fast}/d)</span><b>${formatDaysValue(fastDays)}</b></div>
+        </div>
+      `;
+      draw();
+    }
+
     function selectTravelPin(loc) {
       if (!connectedIds.has(loc.id)) {
         travelResult.innerHTML = `<strong>${loc.name}</strong> isn't on the road network yet. Add a link for <code>${loc.id}</code> inside <code>ROADS</code>!`;
@@ -1521,12 +1697,12 @@
       updateTravelUI();
     }
 
-    document.querySelectorAll(".preset-btn").forEach(btn => {
+    document.querySelectorAll(".preset-btn, .m-preset-btn").forEach(btn => {
       btn.onclick = () => {
-        document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
         activePreset = btn.dataset.preset;
-        updateTravelUI();
+        syncPresetButtons();
+        if (travelMode) updateTravelUI();
+        if (measureMode) updateMeasureUI();
       };
     });
 
@@ -1540,6 +1716,11 @@
       e.target.classList.toggle("active", travelMode);
       document.getElementById("travelPanel").classList.toggle("open", travelMode);
       if (travelMode) {
+        // Close Measure and Info Drawer if open
+        measureMode = false;
+        document.getElementById("btnMeasure").classList.remove("active-teal");
+        document.getElementById("measurePanel").classList.remove("open");
+        canvas.classList.remove("measuring");
         selectedId = null;
         document.getElementById("infoDrawer").classList.remove("open");
       } else {
@@ -1547,6 +1728,34 @@
       }
       draw();
     };
+
+    document.getElementById("btnMeasure").onclick = e => {
+      measureMode = !measureMode;
+      e.target.classList.toggle("active-teal", measureMode);
+      document.getElementById("measurePanel").classList.toggle("open", measureMode);
+      canvas.classList.toggle("measuring", measureMode);
+      if (measureMode) {
+        // Close Travel and Info Drawer if open
+        travelMode = false;
+        activeRoute = null;
+        document.getElementById("btnTravel").classList.remove("active");
+        document.getElementById("travelPanel").classList.remove("open");
+        selectedId = null;
+        document.getElementById("infoDrawer").classList.remove("open");
+        updateMeasureUI();
+      }
+      draw();
+    };
+
+    document.getElementById("measureUndo").onclick = () => {
+      measurePoints.pop();
+      updateMeasureUI();
+    };
+    document.getElementById("measureClear").onclick = () => {
+      measurePoints = [];
+      updateMeasureUI();
+    };
+
     document.getElementById("travelClear").onclick = () => {
       travelStart = null;
       travelEnd = null;
