@@ -559,8 +559,7 @@
 
     <div class="top-actions">
       <button id="btnLabels" class="btn" type="button">Labels</button>
-      <button id="btnBorders" class="btn" type="button">Borders</button>
-      <button id="btnSessions" class="btn hide-sm" type="button">Sessions</button>
+      <button id="btnSessions" class="btn" type="button">Sessions</button>
       <button id="btnTravel" class="btn" type="button">Travel</button>
       <button id="btnMeasure" class="btn" type="button">Measure</button>
       <button id="btnTimeline" class="btn hide-sm" type="button">History</button>
@@ -723,73 +722,6 @@
       "Waterways": "#6aaed6"
     };
 
-    /* =====================================================================
-       CLICKABLE FACTION TERRITORY POLYGONS ([x%, y%] vertices)
-       Toggle "Borders" in the top bar to show/click them on the map.
-       ===================================================================== */
-    const FACTION_TERRITORIES = [
-      {
-        id: "commonwealth",
-        name: "Multi-Racial Commonwealth",
-        faction: "Commonwealth",
-        capital: "Babel",
-        gov: "Democracy · MRC Congress",
-        color: "#c95c5c",
-        desc: "A sprawling northern coalition centered around Babel and the Bay of Galilee. Founded after The Fracturing as a sanctuary for coexistence, it spans Tyre, Joppa, Jericho, the Jordan Valley, the Mamre Plains, and the isolated Dragonborn stronghold of Capernaum.",
-        polygon: [[6,12],[44,12],[50,18],[50,28],[46,32],[34,32],[24,34],[14,29],[6,24]]
-      },
-      {
-        id: "the-empire",
-        name: "The Empire",
-        faction: "The Empire",
-        capital: "Smyrna",
-        gov: "Monarchy · Human-First State",
-        color: "#4f74b8",
-        desc: "The human-ruled superpower controlling central Ficena from Bochim and Elim down to Smyrna and Lydia. Forged in the wake of the Golgotha Eruption and The Turning, The Empire maintains strict borders and holds sway over the Zion Mountains, Axial Forest, and the valleys of Elah and Eshkol.",
-        polygon: [[27,32],[46,32],[58,33],[61,44],[61,55],[55,61],[39,58],[28,56],[26,46]]
-      },
-      {
-        id: "elven-dominion",
-        name: "Elven Dominion",
-        faction: "Elven Dominion",
-        capital: "Ophir / Sidon",
-        gov: "Elven Maritime & Forest Realm",
-        color: "#8b63a8",
-        desc: "Spanning Ficena's southwestern coast and the southern interior, the Elven Dominion governs Ophir, Haran, Ashdod, Sidon, the Lowland Forest, and the Judean Desert. It controls the heavily restricted sea lanes leading to Eden and Cana.",
-        polygon: [[28,56],[40,58],[55,61],[66,68],[68,81],[50,84],[36,80],[27,70]]
-      },
-      {
-        id: "sinaian-dwarves",
-        name: "Sinaian Dwarves",
-        faction: "Sinaian Dwarves",
-        capital: "Petra",
-        gov: "Mountain Clans · Imperial Allies",
-        color: "#4f9468",
-        desc: "The dwarven faction that sided with humanity after the Dwarven Division. Carved into the jagged cliffs of the Sinai Mountains, Petra anchors the western frontier and supplies stone, ore, and skilled craftsmanship across the region.",
-        polygon: [[12,32],[25,33],[26,48],[16,49],[11,42]]
-      },
-      {
-        id: "shurish-dwarves",
-        name: "Shurish Dwarves",
-        faction: "Shurish Dwarves",
-        capital: "Shur-Tor",
-        gov: "Isolationist Ice-Cave Kingdom",
-        color: "#c9ad52",
-        desc: "Descendants of the dwarves who rejected humanity and followed King Shur the 12th into the frozen south. They dwell beneath the Shur Mountains inside iridescent ice caves warmed by rare volcanic vents.",
-        polygon: [[68,74],[87,74],[90,94],[68,94]]
-      },
-      {
-        id: "orc-kingdom",
-        name: "Orc Kingdom (The Wastelands)",
-        faction: "Orc Kingdom",
-        capital: "Sodom",
-        gov: "Wasteland Warlordship",
-        color: "#3f4652",
-        desc: "Claimed by resilient orc tribes after Mount Golgotha erupted 900 years ago. Centered around the brutal stronghold of Sodom and the eastern port of Gomorrah, the ash-choked Wastelands stretch along the Zarqa River and The Ebony Pass.",
-        polygon: [[58,20],[76,20],[82,36],[80,62],[65,67],[59,54],[59,34]]
-      }
-    ];
-
     const SPEED_PRESETS = {
       foot:  { label: "On Foot",      land: 24, fast: 30, slow: 18, sea: 72 },
       horse: { label: "Horseback",    land: 36, fast: 48, slow: 24, sea: 72 },
@@ -797,7 +729,23 @@
       march: { label: "Forced March", land: 30, fast: 36, slow: 24, sea: 72 }
     };
 
+    /* =====================================================================
+       ROADS & SEA ROUTES (used by Dijkstra's shortest-path algorithm)
+       Strictly enforces all requested adjacency rules:
+       - Jericho: only Bochim
+       - Babel: only Bochim & Joppa
+       - Joppa: only Babel
+       - Petra: only Elim & Ophir
+       - Shur-Tor: only Ashdod
+       - Ashdod: only Shur-Tor & Smyrna
+       - Gomorrah: only Sodom
+       - Sodom: only Gomorrah & Lydia
+       - Ophir: only Eden, Petra & Haran
+       - Haran: only Ophir, Smyrna & Sidon
+       - Cana: only Sidon
+       ===================================================================== */
     const ROADS = [
+      // Main Traced Highway Loop (Babel -> Bochim -> Lydia -> Smyrna -> Haran -> Ophir -> Petra -> Elim -> Bochim)
       {
         from: "babel", to: "bochim", miles: 100, mode: "land",
         points: [[28.9,16.2],[30.7,17.3],[32.2,19.3],[33.3,22.6],[34.7,25.4],[36.9,28.1],[40.3,30.3]]
@@ -830,6 +778,8 @@
         from: "elim", to: "bochim", miles: 95, mode: "land",
         points: [[39.7,40.9],[40.4,30.2]]
       },
+
+      // North (only Babel connects to Joppa)
       {
         from: "babel", to: "joppa", miles: 75, mode: "land",
         points: [[28.5,15.8],[30.8,17.3],[31.9,16.4],[34.5,16.3],[42.2,16.1]]
@@ -841,6 +791,8 @@
         from: "bochim", to: "jericho", miles: 60, mode: "land",
         points: [[40.2,31],[42.2,27.7]]
       },
+
+      // South (with traced Smyrna -> Ashdod -> Shur-Tor & Haran -> Sidon highways)
       {
         from: "smyrna", to: "ashdod", miles: 85, mode: "land",
         points: [[52,59.4],[54.7,65.3]]
@@ -853,6 +805,8 @@
         from: "haran", to: "sidon", miles: 135, mode: "land",
         points: [[41.8,62.4],[42.7,67.3],[42.5,70.2],[43.5,73],[45.5,75.2],[46.8,78.5]]
       },
+
+      // East (Orc Kingdom / Wastelands — traced Lydia -> Sodom -> Gomorrah road)
       {
         from: "lydia", to: "sodom", miles: 185, mode: "land",
         points: [[58.4,47.7],[59,46.9],[59.7,44.4],[59,36.4],[60.1,33.6],[62.3,30.7],[64.9,27.7],[67.3,27.1],[71,26.4]]
@@ -861,11 +815,14 @@
         from: "sodom", to: "gomorrah", miles: 130, mode: "land",
         points: [[71.3,30.2],[69.6,33.3],[69.4,37],[71.6,39.5],[75.2,40.6],[77.4,40.9]]
       },
+
+      // Sea Voyages (Ophir <-> Eden, Sidon <-> Cana)
       { from: "ophir", to: "eden", miles: 105, mode: "sea", points: [] },
       { from: "sidon", to: "cana", miles: 45, mode: "sea", points: [] }
     ];
 
     const DEFAULT_LOCATIONS = [
+      // COMMONWEALTH (MRC)
       { "id": "babel", "name": "Babel", "faction": "Commonwealth", "type": "Capital", "x": 27.2, "y": 13.1, "desc": "Capital of the Multi-Racial Commonwealth and a bustling democracy of ~100,000 residents on the Bay of Galilee. Built around the ancient Tower of Babel, it houses diplomatic quarters and the MRC Congress." },
       { "id": "tyre", "name": "Tyre", "faction": "Commonwealth", "type": "Aquatic City", "x": 23.8, "y": 17.9, "desc": "The only known active underwater city on Ficena, nestled inside the Bay of Galilee and home to roughly 20,000 Merfolk and Koa-Toa who trade pearls, salvage, and coastal goods with the surface." },
       { "id": "joppa", "name": "Joppa", "faction": "Commonwealth", "type": "Port Town", "x": 42.3, "y": 15.8, "desc": "A weathered fishing and shipping port on the Erythrean Sea, famed for Ficena's boldest sailors, bustling fish markets, and tales of shipwrecks along the northern horizon." },
@@ -877,6 +834,7 @@
       { "id": "sinai-forest", "name": "Sinai Forest", "faction": "Commonwealth", "type": "Forest", "x": 17.7, "y": 20.5, "desc": "An unmarked, dangerous gray-zone woodland separating Capernaum from the Commonwealth heartland, rumored to shelter outlaws, centaurs, and exiled creatures." },
       { "id": "halfling-community", "name": "Halfling Community (Oak of Mamre)", "faction": "Commonwealth", "type": "Settlement", "x": 27.2, "y": 25.6, "desc": "A quiet, devout halfling community at the heart of the Mamre Plains who tend the ancient Oak of Mamre—the last known place on Ficena where fairies still live openly on the surface." },
 
+      // THE EMPIRE
       { "id": "smyrna", "name": "Smyrna", "faction": "The Empire", "type": "Capital", "x": 52.1, "y": 56.8, "desc": "Monarchical capital of The Empire (~100,000 population) on the shores of Lake Antioch. Behind its proud stone gates and Grand Jousting Stadium lies fierce human-first sentiment." },
       { "id": "bochim", "name": "Bochim", "faction": "The Empire", "type": "Town", "x": 40.1, "y": 31.9, "desc": "A walled border town at the main entryway into the Jordan Valley, positioned along the northern edge of the Axial Forest and home to timber yards, farms, and the Church of the Nexus." },
       { "id": "elim", "name": "Elim", "faction": "The Empire", "type": "Mining Base", "x": 39.4, "y": 43.2, "desc": "A rough, high-altitude mining camp dug into the Zion Mountains, supplying Imperial blacksmiths with iron ore and heavy timber braces braced against the mountain fog." },
@@ -887,6 +845,7 @@
       { "id": "golden-gap", "name": "The Golden Gap", "faction": "The Empire", "type": "Pass", "x": 48.8, "y": 35.3, "desc": "The broad strategic corridor running between the Jordan Hills and Mount Golgotha, serving as the main artery linking central Ficena to the eastern frontier." },
       { "id": "valley-of-elah", "name": "Valley of Elah", "faction": "The Empire", "type": "Valley", "x": 47, "y": 45, "desc": "Also called the Elah Forest; a lush central valley once scarred by the first battles of the Fracturing, now supporting Imperial farms, wildlife, and hidden bandit camps." },
 
+      // ELVEN DOMINION
       { "id": "ophir", "name": "Ophir", "faction": "Elven Dominion", "type": "Major City", "x": 32.9, "y": 64.9, "desc": "A graceful elven trade hub on the southwestern coast controlling the Port of Ophir and serving as the mainland's launch point for Eden." },
       { "id": "sidon", "name": "Sidon", "faction": "Elven Dominion", "type": "Port City", "x": 47.5, "y": 79.6, "desc": "An elven coastal port on the southern sea, supplying ships, scholars, and rare cargo making the crossing to the volcanic island of Cana." },
       { "id": "ashdod", "name": "Ashdod", "faction": "Elven Dominion", "type": "City", "x": 55.3, "y": 68.1, "desc": "A busy lakeside city along the southern edge of Lake Antioch, linking the Elven Dominion's forests eastward toward the Judean Desert and Shur-Tor." },
@@ -894,22 +853,27 @@
       { "id": "judean-desert", "name": "Judean Desert", "faction": "Elven Dominion", "type": "Desert", "x": 59.2, "y": 78.7, "desc": "A sun-bleached, arid expanse stretching across Ficena's southern interior between the Lowland Forest and the icy foothills of the Shur Mountains." },
       { "id": "lowland-forest", "name": "The Lowland Forest", "faction": "Elven Dominion", "type": "Forest", "x": 46, "y": 70.4, "desc": "A lush, rain-soaked woodland irrigated by the Sea of Galilee and Zered River, carpeted in thick mud, towering roots, and damp coastal mist." },
 
+      // SINAIAN DWARVES
       { "id": "petra", "name": "Petra", "faction": "Sinaian Dwarves", "type": "Capital", "x": 22, "y": 42.1, "desc": "The formidable dwarven capital carved straight into the cliffs of the Sinai Mountains, allied with humans since the Dwarven Division." },
       { "id": "sinai-mountains", "name": "Sinai Mountains", "faction": "Sinaian Dwarves", "type": "Mountains", "x": 17.1, "y": 37.4, "desc": "Jagged western peaks controlled by the Sinaian Dwarves, rich in stone quarries, deep mine shafts, and winding foothill passes." },
 
+      // SHURISH DWARVES
       { "id": "shur-tor", "name": "Shur-Tor", "faction": "Shurish Dwarves", "type": "Capital", "x": 81.2, "y": 82.1, "desc": "The secluded stronghold of the Shurish Dwarves, hidden beneath snow-capped peaks inside iridescent ice caves warmed by rare volcanic vents." },
       { "id": "shur-mountains", "name": "Shur Mountains", "faction": "Shurish Dwarves", "type": "Mountains", "x": 79.1, "y": 90, "desc": "A towering wall of jagged, ice-locked peaks piercing Ficena's coldest skies, carved by massive blue glaciers that feed the Tigris and Euphrates rivers." },
 
+      // ORC KINGDOM
       { "id": "sodom", "name": "Sodom", "faction": "Orc Kingdom", "type": "Stronghold", "x": 71.9, "y": 25.5, "desc": "A brutal, sprawling orcish stronghold built beside The Ebony Pass—the violent heart of the Wastelands where strength alone dictates law." },
       { "id": "gomorrah", "name": "Gomorrah", "faction": "Orc Kingdom", "type": "Coastal Town", "x": 76.4, "y": 42.9, "desc": "A gritty eastern port town on the ash-stained coast of The Wastelands, known for rough docks, smuggling runs, and sheltering displaced tieflings." },
       { "id": "golgotha", "name": "Mount Golgotha", "faction": "Orc Kingdom", "type": "Volcano", "x": 66, "y": 22.5, "desc": "A massive, dormant volcano towering over northern Ficena whose catastrophic eruption 900 years ago buried the eastern plains in ash and reshaped the continent." },
       { "id": "wastelands", "name": "The Wastelands", "faction": "Orc Kingdom", "type": "Region", "x": 67.5, "y": 59.6, "desc": "One of Ficena's largest and most desolate territories—an ash-choked expanse littered with abandoned towns, orcish camps, and roads connecting Gomorrah to Sodom." },
       { "id": "ebony-pass", "name": "The Ebony Pass", "faction": "Orc Kingdom", "type": "Pass", "x": 64.5, "y": 27.7, "desc": "A narrow, fortified gap cutting between the Ararat Mountains and Mount Golgotha, acting as the primary chokepoint in and out of the Wastelands." },
 
+      // ISLANDS
       { "id": "eden", "name": "Eden", "faction": "Islands", "type": "Island", "x": 16.3, "y": 73.7, "desc": "A shrouded, fiercely guarded island off the southwestern coast reachable only through the Port of Ophir—almost nothing is known of what lies beyond its mist, as no outsider has ever been allowed to set foot on its shores." },
       { "id": "cana", "name": "Cana", "faction": "Islands", "type": "Island", "x": 42.6, "y": 80.9, "desc": "A distant, secretive island out across the southern sea. Little is known about what happens behind its horizon, and ships out of Sidon are the only vessels permitted near its waters." },
       { "id": "tanniyn", "name": "Isle of Tanniyn", "faction": "Islands", "type": "Island", "x": 6.5, "y": 30.8, "desc": "A steep, jagged mountain island rising out of the western waters. It is uninhabited, rugged, and entirely empty." },
 
+      // WATERWAYS
       { "id": "erythrean-sea", "name": "Erythrean Sea", "faction": "Waterways", "type": "Sea", "x": 46.2, "y": 7.4, "desc": "The vast northern and western sea bordering Joppa and the Bay of Galilee, stretching out into uncharted, fog-choked waters around the Isle of Tanniyn." },
       { "id": "zered-river", "name": "Zered River", "faction": "Waterways", "type": "River", "x": 41, "y": 58.1, "desc": "A wide central river winding past Smyrna's Zered River Gate and separating the Elven Dominion's northern border from Imperial territory." },
       { "id": "tigris-river", "name": "Tigris River", "faction": "Waterways", "type": "River", "x": 74.6, "y": 73.4, "desc": "A freezing, slush-choked eastern river carved by Shurian glaciers, rushing northward out of the Shur Mountains toward the eastern sea." },
@@ -946,9 +910,6 @@
     // App state
     let activeLayer = "political";
     let showLabels = false;
-    let showBorders = false;
-    let hoveredTerritoryId = null;
-    let selectedTerritoryId = null;
     let activeFaction = "All";
     let searchQuery = "";
     let selectedId = null;
@@ -963,27 +924,6 @@
 
     let measureMode = false;
     let measurePoints = [];
-
-    // Point-in-polygon hit test (ray casting)
-    function pointInPolygon(x, y, poly) {
-      let inside = false;
-      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        const xi = poly[i][0], yi = poly[i][1];
-        const xj = poly[j][0], yj = poly[j][1];
-        const intersect = ((yi > y) !== (yj > y)) &&
-          (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
-        if (intersect) inside = !inside;
-      }
-      return inside;
-    }
-
-    function findTerritoryAt(px, py) {
-      if (!showBorders) return null;
-      for (const t of FACTION_TERRITORIES) {
-        if (pointInPolygon(px, py, t.polygon)) return t;
-      }
-      return null;
-    }
 
     // Dijkstra shortest-path solver
     function findShortestRoute(startId, endId) {
@@ -1233,34 +1173,6 @@
       if (!img) return;
       ctx.drawImage(img, cam.x, cam.y, img.width * cam.scale, img.height * cam.scale);
 
-      // Clickable Faction Border Polygons
-      if (showBorders) {
-        ctx.save();
-        for (const t of FACTION_TERRITORIES) {
-          if (activeFaction !== "All" && t.faction !== activeFaction) continue;
-          const isHovered = t.id === hoveredTerritoryId;
-          const isSelected = t.id === selectedTerritoryId;
-          ctx.beginPath();
-          t.polygon.forEach(([px, py], i) => {
-            const sp = percentToScreen(px, py);
-            if (!sp) return;
-            if (i === 0) ctx.moveTo(sp.x, sp.y);
-            else ctx.lineTo(sp.x, sp.y);
-          });
-          ctx.closePath();
-          ctx.fillStyle = t.color;
-          ctx.globalAlpha = isSelected ? 0.28 : (isHovered ? 0.22 : 0.13);
-          ctx.fill();
-          ctx.globalAlpha = isSelected ? 0.95 : (isHovered ? 0.85 : 0.65);
-          ctx.lineWidth = isSelected ? 3 : 2;
-          ctx.setLineDash(isSelected ? [] : [6, 4]);
-          ctx.strokeStyle = isSelected ? "#ffffff" : t.color;
-          ctx.stroke();
-        }
-        ctx.setLineDash([]);
-        ctx.restore();
-      }
-
       const locById = Object.fromEntries(locations.map(l => [l.id, l]));
 
       if (travelMode) {
@@ -1298,6 +1210,7 @@
         ctx.restore();
       }
 
+      // Draw custom off-road ruler line and segment mileage badges
       if (measureMode && measurePoints.length) {
         ctx.save();
         ctx.strokeStyle = "#5eead4";
@@ -1312,6 +1225,7 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
+        // Segment distance labels
         ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -1332,6 +1246,7 @@
           ctx.fillText(label, mx, my);
         }
 
+        // Waypoint dots
         measurePoints.forEach(([wx, wy], idx) => {
           const wp = percentToScreen(wx, wy);
           if (!wp) return;
@@ -1387,22 +1302,10 @@
 
     function openLocation(loc) {
       selectedId = loc.id;
-      selectedTerritoryId = null;
       document.getElementById("locName").textContent = loc.name;
       document.getElementById("locMeta").textContent = `${loc.faction} · ${loc.type}`;
       document.getElementById("locDesc").textContent = loc.desc;
       document.getElementById("locCoords").textContent = `Pin: x ${loc.x.toFixed(1)}%, y ${loc.y.toFixed(1)}%`;
-      document.getElementById("infoDrawer").classList.add("open");
-      draw();
-    }
-
-    function openTerritory(t) {
-      selectedTerritoryId = t.id;
-      selectedId = null;
-      document.getElementById("locName").textContent = t.name;
-      document.getElementById("locMeta").textContent = `Capital: ${t.capital} · ${t.gov}`;
-      document.getElementById("locDesc").textContent = t.desc;
-      document.getElementById("locCoords").textContent = `Territory Border · ${t.faction}`;
       document.getElementById("infoDrawer").classList.add("open");
       draw();
     }
@@ -1427,15 +1330,6 @@
     });
 
     canvas.addEventListener("pointermove", e => {
-      if (showBorders && !isPanning && !measureMode) {
-        const pct = screenToPercent(e.clientX, e.clientY);
-        const t = pct ? findTerritoryAt(pct.x, pct.y) : null;
-        const nextId = t ? t.id : null;
-        if (nextId !== hoveredTerritoryId) {
-          hoveredTerritoryId = nextId;
-          draw();
-        }
-      }
       if (!pointers.has(e.pointerId)) return;
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -1456,6 +1350,7 @@
     function endPointer(e) {
       if (!moved && pointers.size === 1) {
         if (measureMode) {
+          // Snap cleanly to a pin if clicked near one, otherwise use exact map point
           const hit = findPinAt(e.clientX, e.clientY);
           if (hit) {
             measurePoints.push([hit.x, hit.y]);
@@ -1470,16 +1365,9 @@
             if (travelMode) selectTravelPin(hit);
             else openLocation(hit);
           } else {
-            const pct = screenToPercent(e.clientX, e.clientY);
-            const territory = pct ? findTerritoryAt(pct.x, pct.y) : null;
-            if (territory && !travelMode) {
-              openTerritory(territory);
-            } else {
-              selectedId = null;
-              selectedTerritoryId = null;
-              document.getElementById("infoDrawer").classList.remove("open");
-              draw();
-            }
+            selectedId = null;
+            document.getElementById("infoDrawer").classList.remove("open");
+            draw();
           }
         }
       }
@@ -1509,7 +1397,6 @@
     document.getElementById("zoomReset").onclick = fitToScreen;
     document.getElementById("drawerClose").onclick = () => {
       selectedId = null;
-      selectedTerritoryId = null;
       document.getElementById("infoDrawer").classList.remove("open");
       draw();
     };
@@ -1532,19 +1419,6 @@
     document.getElementById("btnLabels").onclick = e => {
       showLabels = !showLabels;
       e.target.classList.toggle("active", showLabels);
-      draw();
-    };
-
-    document.getElementById("btnBorders").onclick = e => {
-      showBorders = !showBorders;
-      e.target.classList.toggle("active", showBorders);
-      if (!showBorders) {
-        hoveredTerritoryId = null;
-        if (selectedTerritoryId) {
-          selectedTerritoryId = null;
-          document.getElementById("infoDrawer").classList.remove("open");
-        }
-      }
       draw();
     };
 
@@ -1788,6 +1662,7 @@
       const directMiles = Math.round(directDistPct * MILES_PER_PERCENT);
       const preset = SPEED_PRESETS[activePreset] || SPEED_PRESETS.foot;
 
+      // Difficult terrain (forests/mountains/swamp) halves travel speed
       const normDays = totalMiles / preset.land;
       const roughDays = totalMiles / (preset.land * 0.5);
       const fastDays = totalMiles / preset.fast;
@@ -1841,12 +1716,12 @@
       e.target.classList.toggle("active", travelMode);
       document.getElementById("travelPanel").classList.toggle("open", travelMode);
       if (travelMode) {
+        // Close Measure and Info Drawer if open
         measureMode = false;
         document.getElementById("btnMeasure").classList.remove("active-teal");
         document.getElementById("measurePanel").classList.remove("open");
         canvas.classList.remove("measuring");
         selectedId = null;
-        selectedTerritoryId = null;
         document.getElementById("infoDrawer").classList.remove("open");
       } else {
         activeRoute = null;
@@ -1860,12 +1735,12 @@
       document.getElementById("measurePanel").classList.toggle("open", measureMode);
       canvas.classList.toggle("measuring", measureMode);
       if (measureMode) {
+        // Close Travel and Info Drawer if open
         travelMode = false;
         activeRoute = null;
         document.getElementById("btnTravel").classList.remove("active");
         document.getElementById("travelPanel").classList.remove("open");
         selectedId = null;
-        selectedTerritoryId = null;
         document.getElementById("infoDrawer").classList.remove("open");
         updateMeasureUI();
       }
