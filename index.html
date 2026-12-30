@@ -686,9 +686,17 @@
 
     /* =====================================================================
        ROADS & SEA ROUTES (used by Dijkstra's shortest-path algorithm)
-       Elim <-> Lydia and Elim <-> Smyrna are intentionally REMOVED so all
-       traffic between Babel/Bochim and Smyrna follows your traced highway
-       through Lydia.
+       Strictly enforces all requested adjacency rules:
+       - Jericho: only Bochim
+       - Babel: only Bochim & Joppa
+       - Petra: only Elim & Ophir
+       - Shur-Tor: only Ashdod
+       - Ashdod: only Shur-Tor & Smyrna
+       - Gomorrah: only Sodom
+       - Sodom: only Gomorrah & Lydia
+       - Ophir: only Eden, Petra & Haran
+       - Haran: only Ophir, Smyrna & Sidon
+       - Cana: only Sidon
        ===================================================================== */
     const ROADS = [
       // Main Traced Highway Loop (Babel -> Bochim -> Lydia -> Smyrna -> Haran -> Ophir -> Petra -> Elim -> Bochim)
@@ -725,24 +733,17 @@
         points: [[39.7,40.9],[40.4,30.2]]
       },
 
-      // Other Commonwealth Roads (North)
+      // North
       { from: "babel", to: "joppa", miles: 75, mode: "land", points: [] },
       { from: "babel", to: "joppa", miles: 65, mode: "sea", points: [] },
-      { from: "babel", to: "jericho", miles: 110, mode: "land", points: [] },
-      { from: "babel", to: "halfling-community", miles: 70, mode: "land", points: [] },
-      { from: "babel", to: "capernaum", miles: 195, mode: "land", points: [] },
-      { from: "babel", to: "capernaum", miles: 170, mode: "sea", points: [] },
-      { from: "babel", to: "tyre", miles: 20, mode: "sea", points: [] },
-      { from: "joppa", to: "jericho", miles: 65, mode: "land", points: [] },
       { from: "halfling-community", to: "capernaum", miles: 130, mode: "land", points: [] },
       { from: "halfling-community", to: "mamre-plains", miles: 15, mode: "land", points: [] },
       {
         from: "bochim", to: "jericho", miles: 60, mode: "land",
         points: [[40.2,31],[42.2,27.7]]
       },
-      { from: "mamre-plains", to: "petra", miles: 65, mode: "land", points: [] },
 
-      // Other South Roads (with traced Smyrna -> Ashdod -> Shur-Tor & Haran -> Sidon highways!)
+      // South (with traced Smyrna -> Ashdod -> Shur-Tor & Haran -> Sidon highways)
       {
         from: "smyrna", to: "ashdod", miles: 85, mode: "land",
         points: [[52,59.4],[54.7,65.3]]
@@ -755,13 +756,8 @@
         from: "haran", to: "sidon", miles: 135, mode: "land",
         points: [[41.8,62.4],[42.7,67.3],[42.5,70.2],[43.5,73],[45.5,75.2],[46.8,78.5]]
       },
-      { from: "haran", to: "ashdod", miles: 95, mode: "land", points: [] },
-      { from: "ashdod", to: "sidon", miles: 105, mode: "land", points: [] },
-      { from: "ophir", to: "sidon", miles: 110, mode: "land", points: [] },
-      { from: "ophir", to: "port-of-ophir", miles: 5, mode: "land", points: [] },
 
-      // East (Orc Kingdom / Wastelands — with traced Lydia -> Sodom -> Gomorrah road!)
-      { from: "jericho", to: "sodom", miles: 195, mode: "land", points: [] },
+      // East (Orc Kingdom / Wastelands — traced Lydia -> Sodom -> Gomorrah road)
       {
         from: "lydia", to: "sodom", miles: 185, mode: "land",
         points: [[58.4,47.7],[59,46.9],[59.7,44.4],[59,36.4],[60.1,33.6],[62.3,30.7],[64.9,27.7],[67.3,27.1],[71,26.4]]
@@ -771,10 +767,9 @@
         points: [[71.3,30.2],[69.6,33.3],[69.4,37],[71.6,39.5],[75.2,40.6],[77.4,40.9]]
       },
 
-      // Sea Voyages
-      { from: "port-of-ophir", to: "eden", miles: 100, mode: "sea", points: [] },
-      { from: "sidon", to: "cana", miles: 45, mode: "sea", points: [] },
-      { from: "port-of-ophir", to: "sidon", miles: 115, mode: "sea", points: [] }
+      // Sea Voyages (Ophir <-> Eden, Sidon <-> Cana)
+      { from: "ophir", to: "eden", miles: 105, mode: "sea", points: [] },
+      { from: "sidon", to: "cana", miles: 45, mode: "sea", points: [] }
     ];
 
     const DEFAULT_LOCATIONS = [
