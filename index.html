@@ -579,11 +579,72 @@
       { id: "lake-antioch", name: "Lake of Antioch", faction: "Waterways", type: "Waterway", x: 50.0, y: 47.0, desc: "Large central lake bordering The Empire, Elven Dominion, and Orc Kingdom. Contains the sunken ruins of Lumeria." },
     ];
 
-    const WORLD_HISTORY = [
-      { title: "The Babel Accord", time: "321 of the 16th Era (7,135 Years Ago)", desc: "Leaders of humans, elves, dwarves, orcs, and magical beings gathered in Babel to establish clear territorial boundaries and trade agreements, stabilizing Ficena for thousands of years." },
-      { title: "The Heroic Sacrifice of Elara the Silent", time: "312 of the 18th Era (5,144 Years Ago)", desc: "Apprentice mage Elara contained a catastrophic gas pocket explosion beneath the Sinai Mountains, saving thousands of Sinaian Dwarves." },
-      { title: "The Golgotha Eruption", time: "556 of the 22nd Era (900 Years Ago)", desc: "Mount Golgotha erupted, blanketing much of eastern Ficena in ash and forming The Wastelands, later occupied by the Orc Kingdom." },
-      { title: "The Turning", time: "556 of the 22nd Era (900 Years Ago)", desc: "Following the eruption, displaced magical creatures fled west into Central Ficena. Rising strain led mankind to drive many into the Jordan Valley while salting Lake Antioch with anti-magic iron anchors." }
+  const WORLD_HISTORY = [
+      {
+        title: "Pre-Fracturing",
+        time: "0 of the 1st Era - 300 of the 5th Era (23,456 Years Ago)",
+        desc: "For nearly 5,000 years before the Great War of 18,156 PC, the races of Ficena coexisted in a delicate balance, bound by trade, diplomacy, and shared survival against natural and monstrous threats. While each race maintained its own lands—humans in fertile plains, elves in forests, dwarves in mountains, orcs in frontier lands, elves on the southern coasts and magical beings scattered throughout—they relied on one another for resources, knowledge, and protection. However, growing human ambition, territorial disputes, and deep-seated prejudices gradually eroded this balance, leading to the eventual collapse of coexistence and the rise of the factions after The Fracturing of Ficena."
+      },
+      {
+        title: "The Fracturing of Ficena",
+        time: "300-435 of the 5th Era (18,156 Years Ago)",
+        desc: "For centuries, the races had existed in uneasy balance. Trade, skirmishes, and small-scale conflicts were common, but a full-scale war had never erupted. That changed when human warlords, seeking more land and power, declared that mankind was destined to rule over all.\n\n• The humans, ambitious and expansionist, sought to unify all races under their rule.\n• The elves, proud and isolationist, rejected humanity’s growing influence.\n• The dwarves were split—some saw potential in aligning with humans, while others sought independence.\n• The orcs, long disorganized, saw the chaos as an opportunity to conquer and destroy.\n• The magical beings—Genasi, Satyrs, Fairies, Dragonborn, and others—were caught in the middle, forced to fight or flee.\n• The war began when King Varros of the Humans led a brutal campaign into the Valley of Elah, claiming it as the rightful domain of mankind. This caused all out war for over 100 years. Eventually ending when the elves left Ficena with Eden and the dwarves separated into two sides and isolated themselves as well."
+      },
+      {
+        title: "The Sundering of Eden",
+        time: "435 of the 5th Era (18,021 Years Ago)",
+        desc: "The land of Eden, once a paradise untouched by war, was severed from the rest of the world when the Elves enacted an ancient ritual. Fearing the corruption of mortals and the ongoing wars of men and dwarves, the Elves sealed Eden away, creating powerful barriers of magic to ensure their civilization remained pure. This left the mainland kingdoms to share the scraps of knowledge and land."
+      },
+      {
+        title: "The Dwarven Division",
+        time: "435 of the 5th Era (18,021 Years Ago)",
+        desc: "Following centuries of war between humans, elves, dwarves, and magical creatures, when the elves left Ficena and ended the war, the dwarves separated into two factions. Those that chose isolation over the humans and other races took to the now Shur-Tor mountains led by King Shur the 12th, those that chose the humans as allies took to the Sinian mountains. Thus creating two factions of dwarves."
+      },
+      {
+        title: "The Founding of The City of Babel",
+        time: "440 of the 5th Era (18,016 Years Ago)",
+        desc: "Following centuries of war between humans, elves, dwarves, and magical creatures, a coalition sought to create a neutral city where all races could coexist peacefully. The city of Babel was founded as a hub, its location at the Bay of Galilee making it a center for trade, diplomacy, and governance."
+      },
+      {
+        title: "The Founding of The Multi-Racial Commonwealth",
+        time: "447 of the 5th Era (18,009 Years Ago)",
+        desc: "Over time, the Commonwealth formed around Babel, incorporating nearby regions into a multi-racial alliance, though tensions still exist between races, particularly between humans and magical creatures."
+      },
+      {
+        title: "The Founding of The Sovereign Kingdoms",
+        time: "475 of the 5th Era (17,981 Years Ago)",
+        desc: "Before it was called The Empire, the human-controlled lands were known as The Sovereign Kingdoms. This was a loose coalition of independent mostly human-ruled territories, each governed by its own monarch or warlord. While they shared cultural and trade ties, they lacked a unified government and often engaged in territorial disputes."
+      },
+      {
+        title: "The Silence",
+        time: "760 of the 15th Era (7,696 Years Ago)",
+        desc: "Centuries ago, Cana was known as the most advanced civilization in magic and technology. Then, without warning, all contact with Cana ceased. No messages, no ships, nothing. When explorers finally arrived, they found the city eerily intact but completely abandoned—homes still furnished, food left uneaten. There was no sign of struggle, no bodies, and no explanation."
+      },
+      {
+        title: "The Babel Accord",
+        time: "321 of the 16th Era (7,135 Years Ago)",
+        desc: "After centuries of minor conflicts and racial tensions, the leaders of humans, elves, dwarves, orcs, and magical beings gathered in Babel to establish a long-term peace agreement. The Babel Accord set clear territorial boundaries and trade agreements, helping to stabilize Ficena for thousands of years. Though fragile, this accord maintained relative peace until human expansionism began threatening non-human lands, leading to the slow unraveling of coexistence."
+      },
+      {
+        title: "The Golgotha Eruption",
+        time: "556 of the 22nd Era (900 Years Ago)",
+        desc: "The Golgotha Volcano erupted, throwing ash over nearly half of Ficena, in what is now The Shur Mountains and The Wastelands. The Orc’s took advantage of the mass exodus from the region and have occupied the area ever since, being one of a few species that can withstand the harsh elements permanently."
+      },
+      {
+        title: "The Turning",
+        time: "556 of the 22nd Era (900 Years Ago)",
+        desc: "When the magical creatures calling the Canaan Valley (now The Wastelands) were forced to leave after the Golgotha Eruption, they went west to the Valley of Elah. Mankind has called Central Ficena home for thousands of years, and this mass immigration was unlike anything they had seen before. Mankind already had a disliking for magical creatures and the influx of migrants into their cities and towns caused frustration and strain on the local infrastructure and food supplies. It didn’t take long for Mankind to turn on these creatures and ban them from everywhere Mankind ruled, which at the time was most of Ficena. Many creatures sought refuge in the Valley of Jordan which Man found sufficient (Gnome, Genasi, Fairy, Satyr, Halfings others were not so lucky and have significantly dwindled in numbers or disappeared completely (Giants, Dragonborn, Centaur, Lizardfolk, Goblins, Kenku, Minotaur). There was a large city named Lumeria in the Lake of Antioch for aquatic fey (Merfolk, KoaToa, and Naga) and The Empire decided to salt the water with anti-magic iron anchors to drive them out and prevent their return. This has caused the lake to be uninhabitable to fish as well. These anchors are now rusting and leaking magical radiation into the bay. Sailors report \"ghost lights\" under the surface—echoes of the Fey city. Causing the lake to have northern lights esque effects under the water. The ruins of the city are left under the lake."
+      },
+      {
+        title: "The Founding of The Orc Kingdom",
+        time: "557 of the 22nd Era (899 Years Ago)",
+        desc: "Before the eruption of Mount Golgotha, the land that is now the Wastelands was lush and full of life, home to a variety of magical creatures and nomadic orc tribes. When the volcano erupted, it obliterated the region, forcing most creatures to flee west into human and dwarven lands, sparking conflicts that led to The Turning. The orcs, however, proved resilient, adapting to the harsh environment. Over time, they established Sodom, a brutal stronghold, and claimed the entire wasteland as their own, carving out a lawless kingdom where strength alone dictates power."
+      },
+      {
+        title: "The Founding of The Empire",
+        time: "560 of the 22nd Era (896 Years Ago)",
+        desc: "For thousands of years, mankind ruled much of Ficena under the guise of The Sovereign Kingdom, but they shared their lands with magical creatures. However, after the Golgotha Eruption, a massive influx of displaced magical beings entered human territories. The resulting tensions led to widespread fear, resentment, and violence, culminating in The Turning—a mass expulsion of magical creatures from human lands. This event and the creation of the Orc Kingdom solidified the Empire’s control over central Ficena, shaping its identity as a human-supremacist state where non-humans are either second-class citizens or outright unwelcome"
+      }
     ];
 
     // Load saved pin tweaks from browser storage if present
