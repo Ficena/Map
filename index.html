@@ -1568,7 +1568,9 @@
             <h3>${escapeHTML(s.title)}</h3>
             ${s.num ? `<span class="session-badge">${escapeHTML(s.num)}</span>` : ""}
           </div>
-          ${(s.book || s.date) ? `<div class="session-meta">${escapeHTML(s.book)}${(s.book && s.date) ? " · " : ""}${escapeHTML(s.date)}</div>` : ""}
+          ${(s.book || s.date || s.dateTime)
+            ? `<div class="session-meta">${[s.book, s.date, s.dateTime].filter(Boolean).map(escapeHTML).join(" · ")}</div>`
+            : ""}
           <p>${escapeHTML(s.summary)}</p>
         </article>
       `).join("");
@@ -1591,11 +1593,16 @@
         const iNum = findCol(["num", "session", "session #", "number", "#"], 0);
         const iTitle = findCol(["title", "name", "episode"], 1);
         const iDate = findCol(["date", "played", "date played"], 2);
-        const iBook = findCol(["book", "arc", "book / arc", "chapter"], 3);
-        const iSummary = findCol(["summary", "synopsis", "recap", "notes", "description"], 4);
+        const iDateTime = findCol(["date_time", "date/time", "in-game date", "time", "datetime"], 3);
+        const iBook = findCol(["book", "arc", "book / arc", "chapter"], 4);
+        const iSummary = findCol(["summary", "synopsis", "recap", "notes", "description"], 5);
         SESSION_LOG = rows.slice(1).map(r => ({
-          num: r[iNum] || "", title: r[iTitle] || "Untitled Session",
-          date: r[iDate] || "", book: r[iBook] || "", summary: r[iSummary] || ""
+          num: r[iNum] || "",
+          title: r[iTitle] || "Untitled Session",
+          date: r[iDate] || "",
+          dateTime: r[iDateTime] || "",
+          book: r[iBook] || "",
+          summary: r[iSummary] || ""
         }));
         renderSessions();
       } catch (err) {
