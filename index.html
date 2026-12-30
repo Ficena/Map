@@ -370,6 +370,58 @@
     .timeline-item strong { color: var(--accent); font-size: 13px; }
     .timeline-item span { display: block; font-size: 11px; color: var(--muted); margin: 2px 0 4px; }
     .timeline-item p { font-size: 13px; line-height: 1.45; color: #dce4ec; white-space: pre-line; }
+
+    /* Session Log Styles */
+    .session-toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .session-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .session-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .session-card h3 {
+      font-size: 15px;
+      color: var(--accent);
+      margin: 0;
+    }
+    .session-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--bg);
+      background: var(--accent);
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .session-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .session-card p {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #dce4ec;
+      white-space: pre-line;
+    }
+
     textarea.export-box {
       width: 100%;
       min-height: 150px;
@@ -410,6 +462,7 @@
 
     <div class="top-actions">
       <button id="btnLabels" class="btn" type="button">Labels</button>
+      <button id="btnSessions" class="btn" type="button">Sessions</button>
       <button id="btnTimeline" class="btn hide-sm" type="button">History</button>
       <button id="btnAdjust" class="btn" type="button">Adjust Pins</button>
       <button id="btnExportPins" class="btn" type="button">Save</button>
@@ -473,6 +526,20 @@
     </div>
   </div>
 
+  <div id="sessionsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Session Log</h2>
+        <button id="sessionsClose" class="drawer-close" type="button">×</button>
+      </div>
+      <div class="session-toolbar">
+        <button id="btnSortSessions" class="btn" type="button">Newest First</button>
+        <button id="btnRefreshSessions" class="btn" type="button">Refresh</button>
+      </div>
+      <div id="sessionList"></div>
+    </div>
+  </div>
+
   <div id="historyModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -508,6 +575,11 @@
       political: "Ficena Political.jpeg",
       climate: "Ficena Climate.jpeg"
     };
+
+    /* =====================================================================
+       GOOGLE SHEET LIVE SESSION LOG
+       ===================================================================== */
+    const SESSION_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT_pVNpQX2FoPkV9CdqUbFyVaXRLK9kJ-MjwKKJMyu8Bh-JfsF8nTsP6CVD8pX1Jne7EDgFrj9KOJwu/pub?output=csv";
 
     const FACTION_COLORS = {
       "Commonwealth": "#c95c5c",
@@ -1437,6 +1509,117 @@
     bindLocalFile("localClimateInput", "climate");
     document.getElementById("dismissMissing").onclick = () =>
       document.getElementById("missingOverlay").classList.remove("show");
+
+    // Sessions modal (live from Google Sheets CSV)
+    let SESSION_LOG = [];
+    let sessionsNewestFirst = true;
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') {
+          cell += '"'; i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          row.push(cell.trim()); cell = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(cell.trim());
+          if (row.some(c => c !== "")) rows.push(row);
+          row = []; cell = "";
+        } else {
+          cell += ch;
+        }
+      }
+      if (cell || row.length) {
+        row.push(cell.trim());
+        if (row.some(c => c !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSessions() {
+      const list = document.getElementById("sessionList");
+      const items = sessionsNewestFirst ? [...SESSION_LOG].reverse() : [...SESSION_LOG];
+      if (!items.length) {
+        list.innerHTML = `<p style="font-size:13px;color:var(--muted);">No sessions logged yet. Add a row to your Google Sheet and tap Refresh!</p>`;
+        return;
+      }
+      list.innerHTML = items.map(s => `
+        <article class="session-card">
+          <div class="session-card-head">
+            <h3>${escapeHTML(s.title)}</h3>
+            ${s.num ? `<span class="session-badge">${escapeHTML(s.num)}</span>` : ""}
+          </div>
+          ${(s.book || s.date) ? `<div class="session-meta">${escapeHTML(s.book)}${(s.book && s.date) ? " · " : ""}${escapeHTML(s.date)}</div>` : ""}
+          <p>${escapeHTML(s.summary)}</p>
+        </article>
+      `).join("");
+    }
+
+    async function loadSessionsFromSheet() {
+      const list = document.getElementById("sessionList");
+      list.innerHTML = `<p style="font-size:13px;color:var(--muted);">Loading sessions...</p>`;
+      try {
+        const res = await fetch(SESSION_SHEET_CSV_URL + "&t=" + Date.now());
+        if (!res.ok) throw new Error("Failed to fetch sheet");
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+        if (rows.length <= 1) {
+          SESSION_LOG = [];
+          renderSessions();
+          return;
+        }
+        const headers = rows[0].map(h => h.toLowerCase().trim());
+        const findCol = (names, fallbackIdx) => {
+          const idx = headers.findIndex(h => names.includes(h));
+          return idx >= 0 ? idx : fallbackIdx;
+        };
+        const iNum = findCol(["num", "session", "session #", "number", "#"], 0);
+        const iTitle = findCol(["title", "name", "episode"], 1);
+        const iDate = findCol(["date", "played", "date played"], 2);
+        const iBook = findCol(["book", "arc", "book / arc", "chapter"], 3);
+        const iSummary = findCol(["summary", "synopsis", "recap", "notes", "description"], 4);
+
+        SESSION_LOG = rows.slice(1).map(r => ({
+          num: r[iNum] || "",
+          title: r[iTitle] || "Untitled Session",
+          date: r[iDate] || "",
+          book: r[iBook] || "",
+          summary: r[iSummary] || ""
+        }));
+        renderSessions();
+      } catch (err) {
+        list.innerHTML = `<p style="font-size:13px;color:var(--danger);">Could not load sessions from Google Sheets. Double-check that the sheet is published as CSV and try again.</p>`;
+      }
+    }
+
+    document.getElementById("btnSessions").onclick = () => {
+      document.getElementById("sessionsModal").classList.add("open");
+      loadSessionsFromSheet();
+    };
+    document.getElementById("sessionsClose").onclick = () =>
+      document.getElementById("sessionsModal").classList.remove("open");
+    document.getElementById("btnRefreshSessions").onclick = loadSessionsFromSheet;
+    document.getElementById("btnSortSessions").onclick = e => {
+      sessionsNewestFirst = !sessionsNewestFirst;
+      e.target.textContent = sessionsNewestFirst ? "Newest First" : "Oldest First";
+      renderSessions();
+    };
 
     // History modal
     document.getElementById("timelineList").innerHTML = WORLD_HISTORY.map(h =>
