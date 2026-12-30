@@ -691,18 +691,50 @@
 
     /* =====================================================================
        ROADS & SEA ROUTES (used by Dijkstra's shortest-path algorithm)
-       Edit miles or add new connections anytime using the location "id".
-       Use the "Trace Road" button on the map to copy a `points: [...]` array
-       so the drawn line hugs your actual map roads!
-       mode: "land" (24 mi/day normal) or "sea" (72 mi/day sailing)
+       Your traced highway loop (Babel -> Bochim -> Lydia -> Smyrna ->
+       Haran -> Ophir -> Petra -> Elim -> Bochim) is baked right in!
+       Use the "Trace Road" button on the map to add curves to more roads.
        ===================================================================== */
     const ROADS = [
-      // Commonwealth (North)
+      // Main Traced Highway Loop (from your Trace Road points)
+      {
+        from: "babel", to: "bochim", miles: 100, mode: "land",
+        points: [[28.9,16.2],[30.7,17.3],[32.2,19.3],[33.3,22.6],[34.7,25.4],[36.9,28.1],[40.3,30.3]]
+      },
+      {
+        from: "bochim", to: "lydia", miles: 145, mode: "land",
+        points: [[43.3,33],[45.9,34.9],[48.4,35.5],[50.4,36.1],[53.3,39.5],[56.4,44.4],[59.7,44.9]]
+      },
+      {
+        from: "lydia", to: "smyrna", miles: 115, mode: "land",
+        points: [[57.5,50.7],[56.2,55.4],[54.4,56.6],[53.5,57.9]]
+      },
+      {
+        from: "smyrna", to: "haran", miles: 90, mode: "land",
+        points: [[53.4,59.8],[51.6,62.1],[49.2,61.8],[45.1,60.8],[41.9,62.7]]
+      },
+      {
+        from: "haran", to: "ophir", miles: 65, mode: "land",
+        points: [[37.3,63.7],[36.7,62.6],[34.9,62.3],[31.4,61.9]]
+      },
+      {
+        from: "ophir", to: "petra", miles: 135, mode: "land",
+        points: [[26.5,57.7],[26.6,54.4],[26,52.5],[25.7,49.8],[22.3,45],[21.4,39.7]]
+      },
+      {
+        from: "petra", to: "elim", miles: 90, mode: "land",
+        points: [[25,40.7],[31.6,39.9],[35.7,40.2]]
+      },
+      {
+        from: "elim", to: "bochim", miles: 95, mode: "land",
+        points: [[39.7,40.9],[40.4,30.2]]
+      },
+
+      // Other Commonwealth Roads (North)
       { from: "babel", to: "joppa", miles: 75, mode: "land", points: [] },
       { from: "babel", to: "joppa", miles: 65, mode: "sea", points: [] },
       { from: "babel", to: "jericho", miles: 110, mode: "land", points: [] },
       { from: "babel", to: "halfling-community", miles: 70, mode: "land", points: [] },
-      { from: "babel", to: "bochim", miles: 100, mode: "land", points: [] },
       { from: "babel", to: "capernaum", miles: 195, mode: "land", points: [] },
       { from: "babel", to: "capernaum", miles: 170, mode: "sea", points: [] },
       { from: "babel", to: "tyre", miles: 20, mode: "sea", points: [] },
@@ -710,20 +742,12 @@
       { from: "halfling-community", to: "capernaum", miles: 130, mode: "land", points: [] },
       { from: "halfling-community", to: "mamre-plains", miles: 15, mode: "land", points: [] },
       { from: "bochim", to: "jericho", miles: 60, mode: "land", points: [] },
-
-      // Central Ficena (The Empire)
-      { from: "bochim", to: "lydia", miles: 145, mode: "land", points: [] },
-      { from: "lydia", to: "smyrna", miles: 115, mode: "land", points: [] },
-      { from: "lydia", to: "elim", miles: 125, mode: "land", points: [] },
-      { from: "elim", to: "smyrna", miles: 105, mode: "land", points: [] },
-      { from: "elim", to: "bochim", miles: 95, mode: "land", points: [] },
-      { from: "elim", to: "petra", miles: 90, mode: "land", points: [] },
       { from: "mamre-plains", to: "petra", miles: 65, mode: "land", points: [] },
 
-      // South (Elven Dominion & Dwarves)
+      // Other Central & South Roads
+      { from: "lydia", to: "elim", miles: 125, mode: "land", points: [] },
+      { from: "elim", to: "smyrna", miles: 105, mode: "land", points: [] },
       { from: "smyrna", to: "ashdod", miles: 85, mode: "land", points: [] },
-      { from: "smyrna", to: "haran", miles: 90, mode: "land", points: [] },
-      { from: "haran", to: "ophir", miles: 65, mode: "land", points: [] },
       { from: "haran", to: "ashdod", miles: 95, mode: "land", points: [] },
       { from: "ashdod", to: "sidon", miles: 105, mode: "land", points: [] },
       { from: "ophir", to: "sidon", miles: 110, mode: "land", points: [] },
