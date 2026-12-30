@@ -457,7 +457,7 @@
     <div class="card">
       <h2>Map Image Not Found</h2>
       <p id="missingMsg">
-        Make sure your map image is uploaded right next to <strong>index.html</strong> on GitHub and matches the filename inside <strong></strong>. You can also load one temporarily from your device below.
+        Make sure your map image is uploaded right next to <strong>index.html</strong> on GitHub and matches the filename inside <strong>MAP_CONFIG</strong>. You can also load one temporarily from your device below.
       </p>
       <div class="file-row">
         <label class="file-btn">
@@ -506,7 +506,7 @@
        ===================================================================== */
     const MAP_CONFIG = {
       political: "Ficena Political.jpeg",
-      climate: "Ficena Climate.jpg"
+      climate: "Ficena Climate.jpeg"
     };
 
     const FACTION_COLORS = {
@@ -532,7 +532,7 @@
         "type": "Capital",
         "x": 27.2,
         "y": 13.1,
-        "desc": "Capital of the Multi-Racial Commonwealth and a democracy of ~100,000 residents. Home to branches of the Adventurers, Mages, and Thieves Guilds."
+        "desc": "Capital of the Multi-Racial Commonwealth and a bustling democracy of ~100,000 residents on the Bay of Galilee. Built around the ancient Tower of Babel, it houses diplomatic quarters and the MRC Congress."
       },
       {
         "id": "tyre",
@@ -541,7 +541,7 @@
         "type": "Aquatic City",
         "x": 23.8,
         "y": 17.9,
-        "desc": "An aquatic city in the Bay of Galilee inhabited by Merfolk and Koa-Toa (~20,000 population)."
+        "desc": "The only known active underwater city on Ficena, nestled inside the Bay of Galilee and home to roughly 20,000 Merfolk and Koa-Toa who trade pearls, salvage, and coastal goods with the surface."
       },
       {
         "id": "joppa",
@@ -550,7 +550,7 @@
         "type": "Port Town",
         "x": 42.3,
         "y": 15.8,
-        "desc": "A coastal fishing town on the Erythrean Sea, home to Ficena's most skilled seamen and the realm's largest fish importer."
+        "desc": "A weathered fishing and shipping port on the Erythrean Sea, famed for Ficena's boldest sailors, bustling fish markets, and tales of shipwrecks along the northern horizon."
       },
       {
         "id": "jericho",
@@ -559,7 +559,7 @@
         "type": "Town",
         "x": 42.6,
         "y": 29.8,
-        "desc": "A vacation community of 60+ residents in the Jordan Valley, run and inhabited primarily by gnomes and satyrs."
+        "desc": "A warm, tight-knit vacation spot tucked inside the Jordan Valley, known as a peaceful retreat for travelers from across Ficena."
       },
       {
         "id": "mamre-plains",
@@ -568,7 +568,7 @@
         "type": "Settlement",
         "x": 26.9,
         "y": 30.4,
-        "desc": "Home to a halfling community near the Oak of Mamre and neighboring fairies."
+        "desc": "Rolling, sun-drenched grasslands stretching southwest of Gilead Pass—easy open terrain dotted with halfling homesteads and quiet roads leading toward the Sinai foothills."
       },
       {
         "id": "capernaum",
@@ -577,7 +577,7 @@
         "type": "Town",
         "x": 8.2,
         "y": 16.3,
-        "desc": "An independent Dragonborn town in northern Ficena."
+        "desc": "An independent Dragonborn stronghold perched on the far northwestern edge of Ficena, separated from the rest of the Commonwealth by wild forests and rugged coast."
       },
       {
         "id": "jordan-valley",
@@ -586,7 +586,7 @@
         "type": "Region",
         "x": 45.6,
         "y": 23.3,
-        "desc": "A sheltered valley where many magical creatures took refuge after The Turning."
+        "desc": "A sheltered, fertile valley ringing Lake Jordan where displaced magical creatures—gnomes, satyrs, genasi, and others—found sanctuary after The Turning."
       },
       {
         "id": "gilead-pass",
@@ -595,7 +595,7 @@
         "type": "Pass",
         "x": 31.6,
         "y": 21,
-        "desc": "A vital strategic pass between the Jordan Hills and the Bay of Galilee controlling access to Babel."
+        "desc": "A vital mountain bottleneck between the Jordan Hills and the Bay of Galilee, serving as the primary landward gateway controlling access to Babel and the Mamre Plains."
       },
       {
         "id": "sinai-forest",
@@ -604,7 +604,7 @@
         "type": "Forest",
         "x": 17.7,
         "y": 20.5,
-        "desc": "An unmarked, dangerous gray-zone forest separating Capernaum from the rest of the Commonwealth, home to centaurs, outlaws, and exiled creatures."
+        "desc": "An unmarked, dangerous gray-zone woodland separating Capernaum from the Commonwealth heartland, rumored to shelter outlaws, centaurs, and exiled creatures."
       },
       {
         "id": "halfling-community",
@@ -613,7 +613,7 @@
         "type": "Settlement",
         "x": 27.2,
         "y": 25.6,
-        "desc": "A religious community of halflings in the center of the Mamre Plains who tend the ancient Oak of Mamre—the only place on Ficena where fairies still live naturally on the surface."
+        "desc": "A quiet, devout halfling community at the heart of the Mamre Plains who tend the ancient Oak of Mamre—the last known place on Ficena where fairies still live openly on the surface."
       },
 
       // ==========================================
@@ -626,7 +626,7 @@
         "type": "Capital",
         "x": 52.1,
         "y": 56.8,
-        "desc": "Monarchical capital of The Empire (~100,000 population) situated on Lake Antioch, ruled by King Jonas Keller."
+        "desc": "Monarchical capital of The Empire (~100,000 population) on the shores of Lake Antioch. Behind its proud stone gates and Grand Jousting Stadium lies fierce human-first sentiment."
       },
       {
         "id": "bochim",
@@ -635,7 +635,7 @@
         "type": "Town",
         "x": 40.1,
         "y": 31.9,
-        "desc": "An Imperial town south of Babel along the edge of the Axial Forest."
+        "desc": "A walled border town at the main entryway into the Jordan Valley, positioned along the northern edge of the Axial Forest and home to timber yards, farms, and the Church of the Nexus."
       },
       {
         "id": "elim",
@@ -644,7 +644,7 @@
         "type": "Mining Base",
         "x": 39.4,
         "y": 43.2,
-        "desc": "A high-altitude mining base in Imperial territory."
+        "desc": "A rough, high-altitude mining camp dug into the Zion Mountains, supplying Imperial blacksmiths with iron ore and heavy timber braces braced against the mountain fog."
       },
       {
         "id": "lydia",
@@ -653,7 +653,7 @@
         "type": "Town",
         "x": 58.2,
         "y": 47.9,
-        "desc": "An Imperial town positioned along the river bridges toward the Wastelands road."
+        "desc": "A busy crossroads town guarding the eastern river bridges toward the Wastelands road, choked with Imperial supply carts, quarry stone, and travelers bound for Smyrna."
       },
       {
         "id": "axial-forest",
@@ -662,7 +662,7 @@
         "type": "Forest",
         "x": 35.2,
         "y": 35.1,
-        "desc": "A dense woodland in central Ficena."
+        "desc": "A dense, mist-heavy woodland blanketing central Ficena between Bochim and Elim, its high-altitude ravines hiding stubborn remnants of old fey communities."
       },
       {
         "id": "eshkol",
@@ -671,7 +671,7 @@
         "type": "Valley",
         "x": 29.8,
         "y": 52.9,
-        "desc": "Also called the Eshkol Forest; a southern valley within Imperial lands."
+        "desc": "Also called the Eshkol Forest; a sweeping southern woodland within Imperial borders, separating the Zion Mountains from the coastal approaches to Ophir."
       },
       {
         "id": "zion-mountains",
@@ -680,7 +680,7 @@
         "type": "Mountains",
         "x": 36.3,
         "y": 48.1,
-        "desc": "A mountain range separating central Ficena from western Ficena."
+        "desc": "A rugged central mountain range dividing northern Imperial roads from the southern valleys, rich in ore veins and steep quarry shafts."
       },
       {
         "id": "golden-gap",
@@ -689,7 +689,7 @@
         "type": "Pass",
         "x": 48.8,
         "y": 35.3,
-        "desc": "The key corridor between the Jordan Hills and Mount Golgotha linking central and eastern Ficena."
+        "desc": "The broad strategic corridor running between the Jordan Hills and Mount Golgotha, serving as the main artery linking central Ficena to the eastern frontier."
       },
       {
         "id": "valley-of-elah",
@@ -698,7 +698,7 @@
         "type": "Valley",
         "x": 47,
         "y": 45,
-        "desc": "Also called the Elah Forest; a lush central valley supporting nearby towns, rich in wildlife, and dotted with small bandit outposts."
+        "desc": "Also called the Elah Forest; a lush central valley once scarred by the first battles of the Fracturing, now supporting Imperial farms, wildlife, and hidden bandit camps."
       },
 
       // ==========================================
@@ -711,7 +711,7 @@
         "type": "Major City",
         "x": 32.9,
         "y": 64.9,
-        "desc": "Controls the Port of Ophir, the primary gateway to the offshore island of Eden. Hosts branches of all three major guilds."
+        "desc": "A graceful elven trade hub on the southwestern coast controlling the Port of Ophir and serving as the mainland's launch point for Eden."
       },
       {
         "id": "sidon",
@@ -720,7 +720,7 @@
         "type": "Port City",
         "x": 47.5,
         "y": 79.6,
-        "desc": "Elven coastal city providing supplies and sea access to the wizard island of Cana."
+        "desc": "An elven coastal port on the southern sea, supplying ships, scholars, and rare cargo making the crossing to the volcanic island of Cana."
       },
       {
         "id": "ashdod",
@@ -729,7 +729,7 @@
         "type": "City",
         "x": 55.3,
         "y": 68.1,
-        "desc": "Key Lake Antioch thoroughfare linking the Elven Dominion toward Shur-Tor."
+        "desc": "A busy lakeside city along the southern edge of Lake Antioch, linking the Elven Dominion's forests eastward toward the Judean Desert and Shur-Tor."
       },
       {
         "id": "haran",
@@ -738,7 +738,7 @@
         "type": "Town",
         "x": 40.5,
         "y": 60.1,
-        "desc": "A southern settlement within the Elven Dominion."
+        "desc": "A quiet northern elven town straddling the edge of the Lowland Forest along the Zered River crossing toward Imperial territory."
       },
       {
         "id": "judean-desert",
@@ -747,7 +747,7 @@
         "type": "Desert",
         "x": 59.2,
         "y": 78.7,
-        "desc": "An arid stretch spanning the southern interior."
+        "desc": "A sun-bleached, arid expanse stretching across Ficena's southern interior between the Lowland Forest and the icy foothills of the Shur Mountains."
       },
       {
         "id": "lowland-forest",
@@ -756,7 +756,7 @@
         "type": "Forest",
         "x": 46,
         "y": 70.4,
-        "desc": "A wet, muddy forest controlled by the Elven Dominion, irrigated by the Sea of Galilee, the Zered River, and moisture sweeping off the Shur Mountains and Judean Desert."
+        "desc": "A lush, rain-soaked woodland irrigated by the Sea of Galilee and Zered River, carpeted in thick mud, towering roots, and damp coastal mist."
       },
 
       // ==========================================
@@ -769,7 +769,7 @@
         "type": "Capital",
         "x": 22,
         "y": 42.1,
-        "desc": "Dwarven stronghold carved directly into the Sinai Mountains. Houses branches of the Adventurers, Mages, and Thieves Guilds."
+        "desc": "The formidable dwarven capital carved straight into the cliffs of the Sinai Mountains, allied with humans since the Dwarven Division."
       },
       {
         "id": "sinai-mountains",
@@ -778,7 +778,7 @@
         "type": "Mountains",
         "x": 17.1,
         "y": 37.4,
-        "desc": "Western mountain range controlled by the Sinaian Dwarves."
+        "desc": "Jagged western peaks controlled by the Sinaian Dwarves, rich in stone quarries, deep mine shafts, and winding foothill passes."
       },
 
       // ==========================================
@@ -791,7 +791,7 @@
         "type": "Capital",
         "x": 81.2,
         "y": 82.1,
-        "desc": "Secluded stronghold of the Shurish Dwarves inside the Shur Mountains."
+        "desc": "The secluded stronghold of the Shurish Dwarves, hidden beneath snow-capped peaks inside iridescent ice caves warmed by rare volcanic vents."
       },
       {
         "id": "shur-mountains",
@@ -800,7 +800,7 @@
         "type": "Mountains",
         "x": 79.1,
         "y": 90,
-        "desc": "Cold, snowy mountain range whose meltwater feeds the Tigris and Euphrates rivers."
+        "desc": "A towering wall of jagged, ice-locked peaks piercing Ficena's coldest skies, carved by massive blue glaciers that feed the Tigris and Euphrates rivers."
       },
 
       // ==========================================
@@ -813,7 +813,7 @@
         "type": "Stronghold",
         "x": 71.9,
         "y": 25.5,
-        "desc": "Major Orcish stronghold near The Ebony Pass."
+        "desc": "A brutal, sprawling orcish stronghold built beside The Ebony Pass—the violent heart of the Wastelands where strength alone dictates law."
       },
       {
         "id": "gomorrah",
@@ -822,7 +822,7 @@
         "type": "Coastal Town",
         "x": 76.4,
         "y": 42.9,
-        "desc": "Eastern coastal town in The Wastelands, known as a refuge for Tieflings."
+        "desc": "A gritty eastern port town on the ash-stained coast of The Wastelands, known for rough docks, smuggling runs, and sheltering displaced tieflings."
       },
       {
         "id": "golgotha",
@@ -831,7 +831,7 @@
         "type": "Volcano",
         "x": 66,
         "y": 22.5,
-        "desc": "The volcano whose eruption 900 years ago covered the eastern plains in ash."
+        "desc": "A massive, dormant volcano towering over northern Ficena whose catastrophic eruption 900 years ago buried the eastern plains in ash and reshaped the continent."
       },
       {
         "id": "wastelands",
@@ -840,7 +840,7 @@
         "type": "Region",
         "x": 67.5,
         "y": 59.6,
-        "desc": "Ash-covered plains inhabited primarily by the Orc Kingdom since the Golgotha Eruption."
+        "desc": "One of Ficena's largest and most desolate territories—an ash-choked expanse littered with abandoned towns, orcish camps, and roads connecting Gomorrah to Sodom."
       },
       {
         "id": "ebony-pass",
@@ -849,7 +849,7 @@
         "type": "Pass",
         "x": 64.5,
         "y": 27.7,
-        "desc": "The main gap between the Ararat Mountains and Mount Golgotha serving as the primary way in and out of the Wastelands."
+        "desc": "A narrow, fortified gap cutting between the Ararat Mountains and Mount Golgotha, acting as the primary chokepoint in and out of the Wastelands."
       },
 
       // ==========================================
@@ -862,7 +862,7 @@
         "type": "Island",
         "x": 16.3,
         "y": 73.7,
-        "desc": "An ethereal offshore island reachable through the Port of Ophir."
+        "desc": "A shrouded, fiercely guarded island off the southwestern coast reachable only through the Port of Ophir—almost nothing is known of what lies beyond its mist, as no outsider has ever been allowed to set foot on its shores."
       },
       {
         "id": "cana",
@@ -871,7 +871,7 @@
         "type": "Island",
         "x": 42.6,
         "y": 80.9,
-        "desc": "Arcane island known for its wizard college, bioluminescent forest, and living ruins."
+        "desc": "A distant, secretive island out across the southern sea. Little is known about what happens behind its horizon, and ships out of Sidon are the only vessels permitted near its waters."
       },
       {
         "id": "tanniyn",
@@ -880,7 +880,7 @@
         "type": "Island",
         "x": 6.5,
         "y": 30.8,
-        "desc": "A remote island shrouded in legend across the western waters."
+        "desc": "A steep, jagged mountain island rising out of the western waters. It is uninhabited, rugged, and entirely empty."
       },
 
       // ==========================================
@@ -893,7 +893,7 @@
         "type": "Sea",
         "x": 46.2,
         "y": 7.4,
-        "desc": "The western sea bordering Joppa and the Bay of Galilee, stretching out toward the uncharted waters around the Isle of Tanniyn."
+        "desc": "The vast northern and western sea bordering Joppa and the Bay of Galilee, stretching out into uncharted, fog-choked waters around the Isle of Tanniyn."
       },
       {
         "id": "zered-river",
@@ -902,7 +902,7 @@
         "type": "River",
         "x": 41,
         "y": 58.1,
-        "desc": "A major central river passing by Smyrna's Zered River Gate and the southern border toward Haran and the Axial Forest."
+        "desc": "A wide central river winding past Smyrna's Zered River Gate and separating the Elven Dominion's northern border from Imperial territory."
       },
       {
         "id": "tigris-river",
@@ -911,7 +911,7 @@
         "type": "River",
         "x": 74.6,
         "y": 73.4,
-        "desc": "An eastern river fed by meltwater from the Shur Mountains, running out toward the coast near Gomorrah."
+        "desc": "A freezing, slush-choked eastern river carved by Shurian glaciers, rushing northward out of the Shur Mountains toward the eastern sea."
       },
       {
         "id": "nile-river",
@@ -920,7 +920,7 @@
         "type": "River",
         "x": 63.9,
         "y": 67.6,
-        "desc": "A major river system carrying water toward the eastern coast and river mouths near Gomorrah."
+        "desc": "A broad river system marking the northern boundary of the Elven Dominion and carrying glacial runoff along the southern rim of The Wastelands."
       },
       {
         "id": "zarqa-river",
@@ -929,7 +929,7 @@
         "type": "River",
         "x": 60.4,
         "y": 37.5,
-        "desc": "The river running near Sodom in the Wastelands, feeding local water channels and cisterns."
+        "desc": "A desolate river tracing the western edge of The Wastelands near the Ararat Mountains, feeding local cisterns and orcish staging camps."
       },
       {
         "id": "sinai-peninsula",
@@ -938,7 +938,7 @@
         "type": "Region",
         "x": 11.9,
         "y": 27.3,
-        "desc": "A rugged coastal peninsula on Ficena's northwestern edge, bordered by the Sinai Forest and overlooking the Isle of Tanniyn."
+        "desc": "A windswept rocky peninsula on Ficena's northwestern edge, draped in the Sinai Forest and looking directly across the water at the Isle of Tanniyn."
       },
       {
         "id": "sea-of-galilee",
@@ -947,7 +947,7 @@
         "type": "Sea",
         "x": 30.1,
         "y": 75.1,
-        "desc": "The southern sea bordering the Elven Dominion and the Port of Ophir, where the Zered River empties out toward Eden."
+        "desc": "The sweeping southern sea bordering the Elven Dominion, the Port of Ophir, and the distant crossings to both Eden and Cana."
       },
       {
         "id": "jordan-river",
@@ -956,7 +956,7 @@
         "type": "River",
         "x": 49.3,
         "y": 30.9,
-        "desc": "Flows off the Jordan Hills to feed Lake Jordan and irrigate the rolling fields of the Jordan Valley."
+        "desc": "A clear highland river flowing off the Jordan Hills to feed Lake Jordan and irrigate the fertile settlements of the Jordan Valley."
       },
       {
         "id": "port-of-ophir",
@@ -965,7 +965,7 @@
         "type": "Port",
         "x": 32.8,
         "y": 67.6,
-        "desc": "The fortified coastal harbor controlled by Ophir—the primary gateway for ships sailing across the Sea of Galilee to the island of Eden."
+        "desc": "A heavily fortified elven harbor beneath Ophir—the mainland's tightly controlled gateway for ships sailing across the Sea of Galilee toward Eden."
       },
       {
         "id": "bay-of-galilee",
@@ -974,7 +974,7 @@
         "type": "Waterway",
         "x": 29.1,
         "y": 18.7,
-        "desc": "A major northern bay feeding out into the Erythrean Sea."
+        "desc": "A broad northern bay framed by Babel and the submerged city of Tyre, opening directly into the Erythrean Sea."
       },
       {
         "id": "lake-antioch",
@@ -983,7 +983,7 @@
         "type": "Waterway",
         "x": 55.8,
         "y": 60.8,
-        "desc": "Large central lake bordering The Empire, Elven Dominion, and Orc Kingdom. Contains the sunken ruins of Lumeria."
+        "desc": "A wide central lake bordering Smyrna, the Elven Dominion, and The Wastelands. Its lifeless waters glow with eerie green \"ghost lights\" rising from the rusting anti-magic anchors laid over sunken Lumeria."
       },
       {
         "id": "lake-jordan",
@@ -992,7 +992,7 @@
         "type": "Lake",
         "x": 43.5,
         "y": 25.1,
-        "desc": "A freshwater lake at the heart of the Valley of Jordan, surrounded by the Jordan Hills and feeding the Jordan River."
+        "desc": "A tranquil freshwater lake at the heart of the Jordan Valley, ringed by hills and supplying the Jordan River."
       },
       {
         "id": "euphrates-river",
@@ -1001,7 +1001,7 @@
         "type": "River",
         "x": 72.7,
         "y": 78.2,
-        "desc": "A glacial river carving down from the snowcaps of the Shur Mountains alongside the Tigris, feeding into the Nile River system."
+        "desc": "A cold, swift glacial river rushing down from the snowcaps of the Shur Mountains beside the Tigris, feeding into the Nile River system."
       }
     ];
 
