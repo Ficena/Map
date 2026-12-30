@@ -736,10 +736,13 @@
       { from: "joppa", to: "jericho", miles: 65, mode: "land", points: [] },
       { from: "halfling-community", to: "capernaum", miles: 130, mode: "land", points: [] },
       { from: "halfling-community", to: "mamre-plains", miles: 15, mode: "land", points: [] },
-      { from: "bochim", to: "jericho", miles: 60, mode: "land", points: [] },
+      {
+        from: "bochim", to: "jericho", miles: 60, mode: "land",
+        points: [[40.2,31],[42.2,27.7]]
+      },
       { from: "mamre-plains", to: "petra", miles: 65, mode: "land", points: [] },
 
-      // Other South Roads (with new traced Smyrna -> Ashdod -> Shur-Tor highway!)
+      // Other South Roads (with traced Smyrna -> Ashdod -> Shur-Tor highway!)
       {
         from: "smyrna", to: "ashdod", miles: 85, mode: "land",
         points: [[52,59.4],[54.7,65.3]]
@@ -753,10 +756,16 @@
       { from: "ophir", to: "sidon", miles: 110, mode: "land", points: [] },
       { from: "ophir", to: "port-of-ophir", miles: 5, mode: "land", points: [] },
 
-      // East (Orc Kingdom / Wastelands)
+      // East (Orc Kingdom / Wastelands — with traced Lydia -> Sodom -> Gomorrah road!)
       { from: "jericho", to: "sodom", miles: 195, mode: "land", points: [] },
-      { from: "lydia", to: "sodom", miles: 185, mode: "land", points: [] },
-      { from: "sodom", to: "gomorrah", miles: 130, mode: "land", points: [] },
+      {
+        from: "lydia", to: "sodom", miles: 185, mode: "land",
+        points: [[58.4,47.7],[59,46.9],[59.7,44.4],[59,36.4],[60.1,33.6],[62.3,30.7],[64.9,27.7],[67.3,27.1],[71,26.4]]
+      },
+      {
+        from: "sodom", to: "gomorrah", miles: 130, mode: "land",
+        points: [[71.3,30.2],[69.6,33.3],[69.4,37],[71.6,39.5],[75.2,40.6],[77.4,40.9]]
+      },
 
       // Sea Voyages
       { from: "port-of-ophir", to: "eden", miles: 100, mode: "sea", points: [] },
