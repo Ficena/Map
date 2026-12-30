@@ -548,7 +548,7 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 8px;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .session-card h3 {
       font-size: 15px;
@@ -566,10 +566,30 @@
       border-radius: 999px;
       flex-shrink: 0;
     }
-    .session-meta {
-      font-size: 11px;
+    .session-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 11.5px;
       color: var(--muted);
       margin-bottom: 6px;
+    }
+    .session-irl {
+      color: var(--muted);
+    }
+    .session-inworld {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(224,179,90,0.12);
+      border: 1px solid rgba(224,179,90,0.4);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
     }
     .session-card p {
       font-size: 13px;
@@ -1562,18 +1582,23 @@
         list.innerHTML = `<p style="font-size:13px;color:var(--muted);">No sessions logged yet. Add a row to your Google Sheet and tap Refresh!</p>`;
         return;
       }
-      list.innerHTML = items.map(s => `
+      list.innerHTML = items.map(s => {
+        const metaParts = [];
+        if (s.book) metaParts.push(`<span>${escapeHTML(s.book)}</span>`);
+        if (s.date) metaParts.push(`<span class="session-irl">Played: ${escapeHTML(s.date)}</span>`);
+
+        return `
         <article class="session-card">
           <div class="session-card-head">
             <h3>${escapeHTML(s.title)}</h3>
             ${s.num ? `<span class="session-badge">${escapeHTML(s.num)}</span>` : ""}
           </div>
-          ${(s.book || s.date || s.dateTime)
-            ? `<div class="session-meta">${[s.book, s.date, s.dateTime].filter(Boolean).map(escapeHTML).join(" · ")}</div>`
-            : ""}
+          ${metaParts.length ? `<div class="session-meta-row">${metaParts.join(" · ")}</div>` : ""}
+          ${s.dateTime ? `<div class="session-inworld">In-World: ${escapeHTML(s.dateTime)}</div>` : ""}
           <p>${escapeHTML(s.summary)}</p>
         </article>
-      `).join("");
+        `;
+      }).join("");
     }
 
     async function loadSessionsFromSheet() {
