@@ -198,7 +198,7 @@
       top: calc(98px + var(--safe-top));
       left: 12px;
       z-index: 32;
-      width: min(335px, calc(100vw - 24px));
+      width: min(345px, calc(100vw - 24px));
       background: rgba(23,30,38,0.96);
       border: 1px solid var(--accent);
       border-radius: var(--radius);
@@ -225,6 +225,51 @@
       font-size: 12px;
       margin-bottom: 6px;
       outline: none;
+    }
+    .speed-presets {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+      margin: 6px 0 4px;
+    }
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .preset-btn:hover { color: var(--text); }
+    .preset-btn.active {
+      border-color: var(--accent);
+      color: #14191e;
+      background: var(--accent);
+    }
+    .roundtrip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 0 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .roundtrip-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .roundtrip-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
     }
     .travel-result {
       background: #0d1217;
@@ -532,6 +577,19 @@
     </h3>
     <select id="travelFrom"><option value="">Start location (or tap pin)</option></select>
     <select id="travelTo"><option value="">Destination (or tap pin)</option></select>
+
+    <div class="speed-presets" role="group" aria-label="Travel speed presets">
+      <button class="preset-btn active" data-preset="foot" type="button">On Foot (24/d)</button>
+      <button class="preset-btn" data-preset="horse" type="button">Horseback (36/d)</button>
+      <button class="preset-btn" data-preset="wagon" type="button">Wagon (18/d)</button>
+      <button class="preset-btn" data-preset="march" type="button">Forced March (30/d)</button>
+    </div>
+
+    <div class="roundtrip-row">
+      <label><input id="roundTripToggle" type="checkbox" /> Round Trip (×2)</label>
+      <span id="presetRateLabel">Sea: 72 mi/day</span>
+    </div>
+
     <div id="travelResult" class="travel-result">
       Tap two connected locations on the map—or pick them above—to find the shortest road/sea route.
     </div>
@@ -600,7 +658,7 @@
        ===================================================================== */
     const MAP_CONFIG = {
       political: "Ficena Political.jpeg",
-      climate: "Ficena Climate.jpeg"
+      climate: "Ficena Climate.jpg"
     };
 
     /* =====================================================================
@@ -617,6 +675,13 @@
       "Orc Kingdom": "#2b2f36",
       "Islands": "#6aaed6",
       "Waterways": "#6aaed6"
+    };
+
+    const SPEED_PRESETS = {
+      foot:  { label: "On Foot",      land: 24, fast: 30, slow: 18, sea: 72 },
+      horse: { label: "Horseback",    land: 36, fast: 48, slow: 24, sea: 72 },
+      wagon: { label: "Wagon / Cart", land: 18, fast: 24, slow: 12, sea: 72 },
+      march: { label: "Forced March", land: 30, fast: 36, slow: 24, sea: 72 }
     };
 
     /* =====================================================================
@@ -809,14 +874,17 @@
     let travelStart = null;
     let travelEnd = null;
     let activeRoute = null;
+    let activePreset = "foot";
+    let isRoundTrip = false;
 
     // Dijkstra shortest-path solver
     function findShortestRoute(startId, endId) {
+      const preset = SPEED_PRESETS[activePreset] || SPEED_PRESETS.foot;
       const graph = {};
       locations.forEach(l => { graph[l.id] = []; });
       ROADS.forEach(r => {
         if (!graph[r.from] || !graph[r.to]) return;
-        const speed = r.mode === "sea" ? 72 : 24;
+        const speed = r.mode === "sea" ? preset.sea : preset.land;
         const days = r.miles / speed;
         const pts = r.points || [];
         graph[r.from].push({ to: r.to, miles: r.miles, mode: r.mode, days, points: pts });
@@ -1369,6 +1437,7 @@
     const travelFromSel = document.getElementById("travelFrom");
     const travelToSel = document.getElementById("travelTo");
     const travelResult = document.getElementById("travelResult");
+    const roundTripToggle = document.getElementById("roundTripToggle");
 
     const connectedIds = new Set();
     ROADS.forEach(r => { connectedIds.add(r.from); connectedIds.add(r.to); });
@@ -1406,24 +1475,33 @@
       }
 
       activeRoute = route;
+      const preset = SPEED_PRESETS[activePreset] || SPEED_PRESETS.foot;
+      const mult = isRoundTrip ? 2 : 1;
+      const totalMiles = route.totalMiles * mult;
+      const landMiles = route.landMiles * mult;
+      const seaMiles = route.seaMiles * mult;
+
       const locById = Object.fromEntries(locations.map(l => [l.id, l]));
       const names = route.pathIds.map(id => locById[id]?.name || id).join(" → ");
-      const fastDays = route.landMiles / 30 + route.seaMiles / 72;
-      const normDays = route.totalDaysNormal;
-      const slowDays = route.landMiles / 18 + route.seaMiles / 72;
+      const fastDays = landMiles / preset.fast + seaMiles / preset.sea;
+      const normDays = landMiles / preset.land + seaMiles / preset.sea;
+      const slowDays = landMiles / preset.slow + seaMiles / preset.sea;
 
-      const splitInfo = (route.landMiles > 0 && route.seaMiles > 0)
-        ? ` (${route.landMiles} mi land · ${route.seaMiles} mi sea)`
-        : (route.seaMiles > 0 ? ` (sea voyage · ~72 mi/day)` : "");
+      const splitInfo = (landMiles > 0 && seaMiles > 0)
+        ? ` (${landMiles} mi land · ${seaMiles} mi sea)`
+        : (seaMiles > 0 ? ` (sea voyage · ${preset.sea} mi/day)` : "");
+
+      const tripArrow = isRoundTrip ? "⇄" : "→";
+      const tripBadge = isRoundTrip ? " · Round Trip" : "";
 
       travelResult.innerHTML = `
-        <strong>${travelStart.name}</strong> → <strong>${travelEnd.name}</strong><br/>
-        Total: <strong>${route.totalMiles.toLocaleString()} miles</strong>${splitInfo}
-        <div class="travel-route-chain">${names}</div>
+        <strong>${travelStart.name}</strong> ${tripArrow} <strong>${travelEnd.name}</strong><br/>
+        Total: <strong>${totalMiles.toLocaleString()} miles</strong>${splitInfo}
+        <div class="travel-route-chain">${preset.label}${tripBadge} · ${names}</div>
         <div class="travel-grid">
-          <div class="travel-stat"><span>Fast (30/d)</span><b>${formatDaysValue(fastDays)}</b></div>
-          <div class="travel-stat"><span>Normal (24/d)</span><b>${formatDaysValue(normDays)}</b></div>
-          <div class="travel-stat"><span>Slow (18/d)</span><b>${formatDaysValue(slowDays)}</b></div>
+          <div class="travel-stat"><span>Fast (${preset.fast}/d)</span><b>${formatDaysValue(fastDays)}</b></div>
+          <div class="travel-stat"><span>Normal (${preset.land}/d)</span><b>${formatDaysValue(normDays)}</b></div>
+          <div class="travel-stat"><span>Slow (${preset.slow}/d)</span><b>${formatDaysValue(slowDays)}</b></div>
         </div>
       `;
       draw();
@@ -1442,6 +1520,20 @@
       }
       updateTravelUI();
     }
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activePreset = btn.dataset.preset;
+        updateTravelUI();
+      };
+    });
+
+    roundTripToggle.onchange = e => {
+      isRoundTrip = e.target.checked;
+      updateTravelUI();
+    };
 
     document.getElementById("btnTravel").onclick = e => {
       travelMode = !travelMode;
