@@ -426,6 +426,7 @@
     <button class="chip" data-faction="Shurish Dwarves" type="button">Shurish Dwarves</button>
     <button class="chip" data-faction="Orc Kingdom" type="button">Orc Kingdom</button>
     <button class="chip" data-faction="Islands" type="button">Islands</button>
+    <button class="chip" data-faction="Waterways" type="button">Waterways</button>
   </nav>
 
   <canvas id="mapCanvas"></canvas>
@@ -515,7 +516,8 @@
       "Sinaian Dwarves": "#c9965b",
       "Shurish Dwarves": "#9aa8b8",
       "Orc Kingdom": "#b072d9",
-      "Islands": "#4fd1c5"
+      "Islands": "#4fd1c5",
+      "Waterways": "#38bdf8"
     };
 
     const DEFAULT_LOCATIONS = [
@@ -563,7 +565,14 @@
       // Islands
       { id: "eden", name: "Eden", faction: "Islands", type: "Island", x: 35.0, y: 89.0, desc: "An ethereal offshore island reachable through the Port of Ophir." },
       { id: "cana", name: "Cana", faction: "Islands", type: "Island", x: 14.0, y: 77.0, desc: "Arcane island known for its wizard college, bioluminescent forest, and living ruins." },
-      { id: "tanniyn", name: "Isle of Tanniyn", faction: "Islands", type: "Island", x: 11.0, y: 33.0, desc: "A remote island shrouded in legend across the western waters." }
+      { id: "tanniyn", name: "Isle of Tanniyn", faction: "Islands", type: "Island", x: 11.0, y: 33.0, desc: "A remote island shrouded in legend across the western waters." },
+      
+      // Seas, Bays & Rivers
+      { id: "erythrean-sea", name: "Erythrean Sea", faction: "Waterways", type: "Sea", x: 14.0, y: 20.0, desc: "The western sea bordering Joppa and the Bay of Galilee, stretching out toward the uncharted waters around the Isle of Tanniyn[cite: 5]." },
+      { id: "zered-river", name: "Zered River", faction: "Waterways", type: "River", x: 47.0, y: 55.0, desc: "A major central river passing by Smyrna's Zered River Gate and the southern border toward Haran and the Axial Forest[cite: 5, 15]." },
+      { id: "tigris-river", name: "Tigris River", faction: "Waterways", type: "River", x: 70.0, y: 60.0, desc: "An eastern river fed by meltwater from the Shur Mountains, running out toward the coast near Gomorrah[cite: 9]." },
+      { id: "nile-river", name: "Nile River", faction: "Waterways", type: "River", x: 79.0, y: 56.0, desc: "A major river system carrying water toward the eastern coast and river mouths near Gomorrah[cite: 9]." },
+      { id: "zarqa-river", name: "Zarqa River", faction: "Waterways", type: "River", x: 72.5, y: 46.5, desc: "The river running near Sodom in the Wastelands, feeding local water channels and cisterns[cite: 9]." }
     ];
 
     const WORLD_HISTORY = [
