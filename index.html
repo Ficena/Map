@@ -266,28 +266,6 @@
       color: var(--text);
     }
 
-    /* Adjust / Trace mode banners */
-    .adjust-banner {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: calc(16px + var(--safe-bottom));
-      z-index: 26;
-      background: rgba(23,30,38,0.96);
-      border: 1px solid var(--accent);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 12px;
-      color: var(--accent);
-      display: none;
-      align-items: center;
-      gap: 8px;
-      max-width: calc(100vw - 110px);
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .adjust-banner.show { display: flex; }
-
     /* Info Drawer / Bottom Sheet */
     .drawer {
       position: fixed;
@@ -493,19 +471,6 @@
       white-space: pre-line;
     }
 
-    textarea.export-box {
-      width: 100%;
-      min-height: 150px;
-      background: #0d1217;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      font-family: monospace;
-      font-size: 11px;
-      margin-top: 8px;
-    }
-
     @media (max-width: 640px) {
       .brand span { display: none; }
       .btn.hide-sm { display: none; }
@@ -536,9 +501,6 @@
       <button id="btnSessions" class="btn" type="button">Sessions</button>
       <button id="btnTravel" class="btn" type="button">Travel</button>
       <button id="btnTimeline" class="btn hide-sm" type="button">History</button>
-      <button id="btnAdjust" class="btn" type="button">Adjust Pins</button>
-      <button id="btnTrace" class="btn" type="button">Trace Road</button>
-      <button id="btnExportPins" class="btn" type="button">Save</button>
     </div>
   </header>
 
@@ -573,17 +535,6 @@
     <div id="travelResult" class="travel-result">
       Tap two connected locations on the map—or pick them above—to find the shortest road/sea route.
     </div>
-  </div>
-
-  <div id="adjustBanner" class="adjust-banner">
-    <span>Drag any pin to move it. Tap <strong>Save</strong> when done.</span>
-  </div>
-
-  <div id="traceBanner" class="adjust-banner">
-    <span>Tap along a road on the map. <strong id="traceCount">0 pts</strong></span>
-    <button id="traceUndo" class="btn" type="button" style="padding:3px 8px;font-size:11px;">Undo</button>
-    <button id="traceCopy" class="btn active" type="button" style="padding:3px 8px;font-size:11px;">Copy</button>
-    <button id="traceClear" class="btn" type="button" style="padding:3px 8px;font-size:11px;">Clear</button>
   </div>
 
   <aside id="infoDrawer" class="drawer" aria-live="polite">
@@ -639,22 +590,6 @@
         <button id="historyClose" class="drawer-close" type="button">×</button>
       </div>
       <div id="timelineList"></div>
-    </div>
-  </div>
-
-  <div id="exportModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <h2>Export Updated Pin Coordinates</h2>
-        <button id="exportClose" class="drawer-close" type="button">×</button>
-      </div>
-      <p style="font-size:13px;color:var(--muted);line-height:1.45;">
-        Copy this updated pin list and paste it into chat (or replace <code>DEFAULT_LOCATIONS</code> inside <code>index.html</code>) to lock your moved pins in permanently for all players.
-      </p>
-      <textarea id="exportTextarea" class="export-box" readonly></textarea>
-      <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;">
-        <button id="copyExportBtn" class="btn active" type="button">Copy JSON</button>
-      </div>
     </div>
   </div>
 
@@ -860,34 +795,20 @@
       { title: "The Founding of The Empire", time: "560 of the 22nd Era (896 Years Ago)", desc: "For thousands of years, mankind ruled much of Ficena under the guise of The Sovereign Kingdom, but they shared their lands with magical creatures. However, after the Golgotha Eruption, a massive influx of displaced magical beings entered human territories. The resulting tensions led to widespread fear, resentment, and violence, culminating in The Turning—a mass expulsion of magical creatures from human lands. This event and the creation of the Orc Kingdom solidified the Empire’s control over central Ficena, shaping its identity as a human-supremacist state where non-humans are either second-class citizens or outright unwelcome" }
     ];
 
-    // Load saved pin tweaks from browser storage if present
-    let locations = JSON.parse(JSON.stringify(DEFAULT_LOCATIONS));
-    try {
-      const savedPins = localStorage.getItem("ficena_pins_v1");
-      if (savedPins) {
-        const map = JSON.parse(savedPins);
-        locations.forEach(loc => {
-          if (map[loc.id]) { loc.x = map[loc.id].x; loc.y = map[loc.id].y; }
-        });
-      }
-    } catch (_) {}
+    const locations = DEFAULT_LOCATIONS;
 
     // App state
     let activeLayer = "political";
     let showLabels = false;
-    let adjustMode = false;
     let activeFaction = "All";
     let searchQuery = "";
     let selectedId = null;
-    let draggingPin = null;
 
-    // Travel calculator & Trace Road state
+    // Travel calculator state
     let travelMode = false;
     let travelStart = null;
     let travelEnd = null;
     let activeRoute = null;
-    let traceMode = false;
-    let tracePoints = [];
 
     // Dijkstra shortest-path solver
     function findShortestRoute(startId, endId) {
@@ -1019,17 +940,6 @@
         if (q && !l.name.toLowerCase().includes(q) && !l.desc.toLowerCase().includes(q)) return false;
         return true;
       });
-    }
-
-    function screenToPercent(sx, sy) {
-      const img = images[activeLayer];
-      if (!img) return null;
-      const ix = (sx - cam.x) / cam.scale;
-      const iy = (sy - cam.y) / cam.scale;
-      return {
-        x: Math.max(0, Math.min(100, (ix / img.width) * 100)),
-        y: Math.max(0, Math.min(100, (iy / img.height) * 100))
-      };
     }
 
     function percentToScreen(px, py) {
@@ -1173,26 +1083,6 @@
         ctx.restore();
       }
 
-      if (traceMode && tracePoints.length) {
-        ctx.save();
-        ctx.strokeStyle = "#5eead4";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        tracePoints.forEach(([wx, wy], i) => {
-          const wp = percentToScreen(wx, wy);
-          if (!wp) return;
-          if (i === 0) ctx.moveTo(wp.x, wp.y); else ctx.lineTo(wp.x, wp.y);
-        });
-        ctx.stroke();
-        for (const [wx, wy] of tracePoints) {
-          const wp = percentToScreen(wx, wy);
-          if (!wp) continue;
-          ctx.beginPath(); ctx.arc(wp.x, wp.y, 4.5, 0, Math.PI * 2);
-          ctx.fillStyle = "#5eead4"; ctx.fill();
-        }
-        ctx.restore();
-      }
-
       const filtered = getFiltered();
       for (const loc of filtered) {
         const pt = percentToScreen(loc.x, loc.y);
@@ -1252,14 +1142,10 @@
       downPos = { x: e.clientX, y: e.clientY };
 
       if (pointers.size === 2) {
-        isPanning = false; draggingPin = null;
+        isPanning = false;
         const pts = [...pointers.values()];
         lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         return;
-      }
-      if (adjustMode) {
-        const hit = findPinAt(e.clientX, e.clientY);
-        if (hit) { draggingPin = hit; return; }
       }
       isPanning = true;
       panStart = { x: e.clientX - cam.x, y: e.clientY - cam.y };
@@ -1277,16 +1163,6 @@
         lastPinchDist = dist;
         return;
       }
-      if (draggingPin) {
-        if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 4) moved = true;
-        const pct = screenToPercent(e.clientX, e.clientY);
-        if (pct) {
-          draggingPin.x = Math.round(pct.x * 10) / 10;
-          draggingPin.y = Math.round(pct.y * 10) / 10;
-          draw();
-        }
-        return;
-      }
       if (isPanning) {
         if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) moved = true;
         if (moved) { cam.x = e.clientX - panStart.x; cam.y = e.clientY - panStart.y; draw(); }
@@ -1294,31 +1170,15 @@
     });
 
     function endPointer(e) {
-      if (draggingPin) {
-        try {
-          const map = {};
-          locations.forEach(l => { map[l.id] = { x: l.x, y: l.y }; });
-          localStorage.setItem("ficena_pins_v1", JSON.stringify(map));
-        } catch (_) {}
-        draggingPin = null;
-      } else if (!moved && pointers.size === 1) {
-        if (traceMode) {
-          const pct = screenToPercent(e.clientX, e.clientY);
-          if (pct) {
-            tracePoints.push([Math.round(pct.x * 10) / 10, Math.round(pct.y * 10) / 10]);
-            document.getElementById("traceCount").textContent = `${tracePoints.length} pts`;
-            draw();
-          }
+      if (!moved && pointers.size === 1) {
+        const hit = findPinAt(e.clientX, e.clientY);
+        if (hit) {
+          if (travelMode) selectTravelPin(hit);
+          else openLocation(hit);
         } else {
-          const hit = findPinAt(e.clientX, e.clientY);
-          if (hit) {
-            if (travelMode) selectTravelPin(hit);
-            else openLocation(hit);
-          } else {
-            selectedId = null;
-            document.getElementById("infoDrawer").classList.remove("open");
-            draw();
-          }
+          selectedId = null;
+          document.getElementById("infoDrawer").classList.remove("open");
+          draw();
         }
       }
       pointers.delete(e.pointerId);
@@ -1370,45 +1230,6 @@
       showLabels = !showLabels;
       e.target.classList.toggle("active", showLabels);
       draw();
-    };
-    document.getElementById("btnAdjust").onclick = e => {
-      adjustMode = !adjustMode;
-      e.target.classList.toggle("active", adjustMode);
-      document.getElementById("adjustBanner").classList.toggle("show", adjustMode);
-      if (adjustMode) {
-        traceMode = false;
-        document.getElementById("btnTrace").classList.remove("active");
-        document.getElementById("traceBanner").classList.remove("show");
-      }
-      draw();
-    };
-
-    document.getElementById("btnTrace").onclick = e => {
-      traceMode = !traceMode;
-      e.target.classList.toggle("active", traceMode);
-      document.getElementById("traceBanner").classList.toggle("show", traceMode);
-      if (traceMode) {
-        adjustMode = false;
-        document.getElementById("btnAdjust").classList.remove("active");
-        document.getElementById("adjustBanner").classList.remove("show");
-      }
-      draw();
-    };
-    document.getElementById("traceUndo").onclick = () => {
-      tracePoints.pop();
-      document.getElementById("traceCount").textContent = `${tracePoints.length} pts`;
-      draw();
-    };
-    document.getElementById("traceClear").onclick = () => {
-      tracePoints = [];
-      document.getElementById("traceCount").textContent = "0 pts";
-      draw();
-    };
-    document.getElementById("traceCopy").onclick = () => {
-      const out = `points: ${JSON.stringify(tracePoints)},`;
-      navigator.clipboard?.writeText(out);
-      document.getElementById("traceCopy").textContent = "Copied!";
-      setTimeout(() => { document.getElementById("traceCopy").textContent = "Copy"; }, 1200);
     };
 
     document.getElementById("searchInput").oninput = e => { searchQuery = e.target.value; draw(); };
@@ -1544,19 +1365,6 @@
     ).join("");
     document.getElementById("btnTimeline").onclick = () => document.getElementById("historyModal").classList.add("open");
     document.getElementById("historyClose").onclick = () => document.getElementById("historyModal").classList.remove("open");
-
-    document.getElementById("btnExportPins").onclick = () => {
-      document.getElementById("exportTextarea").value = JSON.stringify(locations, null, 2);
-      document.getElementById("exportModal").classList.add("open");
-    };
-    document.getElementById("exportClose").onclick = () => document.getElementById("exportModal").classList.remove("open");
-    document.getElementById("copyExportBtn").onclick = () => {
-      const box = document.getElementById("exportTextarea");
-      box.select();
-      navigator.clipboard?.writeText(box.value);
-      document.getElementById("copyExportBtn").textContent = "Copied!";
-      setTimeout(() => { document.getElementById("copyExportBtn").textContent = "Copy JSON"; }, 1500);
-    };
 
     const travelFromSel = document.getElementById("travelFrom");
     const travelToSel = document.getElementById("travelTo");
