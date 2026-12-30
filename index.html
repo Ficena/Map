@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1419" />
   <title>Ficena — 456 of the 23rd Era</title>
   <style>
     :root {
@@ -958,7 +959,7 @@
     // App state
     let activeLayer = "political";
     let showLabels = false;
-    let activeFaction = "All";
+    const activeFactions = new Set(); // empty = All factions shown
     let searchQuery = "";
     let selectedId = null;
 
@@ -1101,7 +1102,7 @@
     function getFiltered() {
       const q = searchQuery.trim().toLowerCase();
       return locations.filter(l => {
-        if (activeFaction !== "All" && l.faction !== activeFaction) return false;
+        if (activeFactions.size > 0 && !activeFactions.has(l.faction)) return false;
         if (q && !l.name.toLowerCase().includes(q) && !l.desc.toLowerCase().includes(q)) return false;
         return true;
       });
@@ -1468,11 +1469,31 @@
     };
 
     document.getElementById("searchInput").oninput = e => { searchQuery = e.target.value; draw(); };
+
+    // Multi-select faction chips
     document.querySelectorAll(".chip").forEach(chip => {
       chip.onclick = () => {
-        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        activeFaction = chip.dataset.faction;
+        const f = chip.dataset.faction;
+        const allChip = document.querySelector('.chip[data-faction="All"]');
+
+        if (f === "All") {
+          activeFactions.clear();
+          document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+          allChip.classList.add("active");
+        } else {
+          if (activeFactions.has(f)) {
+            activeFactions.delete(f);
+            chip.classList.remove("active");
+          } else {
+            activeFactions.add(f);
+            chip.classList.add("active");
+          }
+          if (activeFactions.size === 0) {
+            allChip.classList.add("active");
+          } else {
+            allChip.classList.remove("active");
+          }
+        }
         draw();
       };
     });
