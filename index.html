@@ -5,11 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Ficena — 456 of the 23rd Era</title>
   <style>
-    /* =====================================================================
-       EASY SETUP: Just change the two filenames below to match the exact
-       spelling, capitalization, and extension (.jpg / .png) of the map
-       images you uploaded next to index.html on GitHub Pages.
-       ===================================================================== */
     :root {
       --bg: #0f1419;
       --panel: #171e26;
@@ -691,12 +686,12 @@
 
     /* =====================================================================
        ROADS & SEA ROUTES (used by Dijkstra's shortest-path algorithm)
-       Your traced highway loop (Babel -> Bochim -> Lydia -> Smyrna ->
-       Haran -> Ophir -> Petra -> Elim -> Bochim) is baked right in!
-       Use the "Trace Road" button on the map to add curves to more roads.
+       Elim <-> Lydia and Elim <-> Smyrna are intentionally REMOVED so all
+       traffic between Babel/Bochim and Smyrna follows your traced highway
+       through Lydia.
        ===================================================================== */
     const ROADS = [
-      // Main Traced Highway Loop (from your Trace Road points)
+      // Main Traced Highway Loop (Babel -> Bochim -> Lydia -> Smyrna -> Haran -> Ophir -> Petra -> Elim -> Bochim)
       {
         from: "babel", to: "bochim", miles: 100, mode: "land",
         points: [[28.9,16.2],[30.7,17.3],[32.2,19.3],[33.3,22.6],[34.7,25.4],[36.9,28.1],[40.3,30.3]]
@@ -744,9 +739,7 @@
       { from: "bochim", to: "jericho", miles: 60, mode: "land", points: [] },
       { from: "mamre-plains", to: "petra", miles: 65, mode: "land", points: [] },
 
-      // Other Central & South Roads
-      { from: "lydia", to: "elim", miles: 125, mode: "land", points: [] },
-      { from: "elim", to: "smyrna", miles: 105, mode: "land", points: [] },
+      // Other South Roads
       { from: "smyrna", to: "ashdod", miles: 85, mode: "land", points: [] },
       { from: "haran", to: "ashdod", miles: 95, mode: "land", points: [] },
       { from: "ashdod", to: "sidon", miles: 105, mode: "land", points: [] },
@@ -766,556 +759,87 @@
     ];
 
     const DEFAULT_LOCATIONS = [
-
-      // ==========================================
       // COMMONWEALTH (MRC)
-      // ==========================================
-      {
-        "id": "babel",
-        "name": "Babel",
-        "faction": "Commonwealth",
-        "type": "Capital",
-        "x": 27.2,
-        "y": 13.1,
-        "desc": "Capital of the Multi-Racial Commonwealth and a bustling democracy of ~100,000 residents on the Bay of Galilee. Built around the ancient Tower of Babel, it houses diplomatic quarters and the MRC Congress."
-      },
-      {
-        "id": "tyre",
-        "name": "Tyre",
-        "faction": "Commonwealth",
-        "type": "Aquatic City",
-        "x": 23.8,
-        "y": 17.9,
-        "desc": "The only known active underwater city on Ficena, nestled inside the Bay of Galilee and home to roughly 20,000 Merfolk and Koa-Toa who trade pearls, salvage, and coastal goods with the surface."
-      },
-      {
-        "id": "joppa",
-        "name": "Joppa",
-        "faction": "Commonwealth",
-        "type": "Port Town",
-        "x": 42.3,
-        "y": 15.8,
-        "desc": "A weathered fishing and shipping port on the Erythrean Sea, famed for Ficena's boldest sailors, bustling fish markets, and tales of shipwrecks along the northern horizon."
-      },
-      {
-        "id": "jericho",
-        "name": "Jericho",
-        "faction": "Commonwealth",
-        "type": "Town",
-        "x": 42.6,
-        "y": 29.8,
-        "desc": "A warm, tight-knit vacation spot tucked inside the Jordan Valley, known as a peaceful retreat for travelers from across Ficena."
-      },
-      {
-        "id": "mamre-plains",
-        "name": "Mamre Plains",
-        "faction": "Commonwealth",
-        "type": "Settlement",
-        "x": 26.9,
-        "y": 30.4,
-        "desc": "Rolling, sun-drenched grasslands stretching southwest of Gilead Pass—easy open terrain dotted with halfling homesteads and quiet roads leading toward the Sinai foothills."
-      },
-      {
-        "id": "capernaum",
-        "name": "Capernaum",
-        "faction": "Commonwealth",
-        "type": "Town",
-        "x": 8.2,
-        "y": 16.3,
-        "desc": "An independent Dragonborn stronghold perched on the far northwestern edge of Ficena, separated from the rest of the Commonwealth by wild forests and rugged coast."
-      },
-      {
-        "id": "jordan-valley",
-        "name": "Jordan Valley",
-        "faction": "Commonwealth",
-        "type": "Region",
-        "x": 45.6,
-        "y": 23.3,
-        "desc": "A sheltered, fertile valley ringing Lake Jordan where displaced magical creatures—gnomes, satyrs, genasi, and others—found sanctuary after The Turning."
-      },
-      {
-        "id": "gilead-pass",
-        "name": "Gilead Pass",
-        "faction": "Commonwealth",
-        "type": "Pass",
-        "x": 31.6,
-        "y": 21,
-        "desc": "A vital mountain bottleneck between the Jordan Hills and the Bay of Galilee, serving as the primary landward gateway controlling access to Babel and the Mamre Plains."
-      },
-      {
-        "id": "sinai-forest",
-        "name": "Sinai Forest",
-        "faction": "Commonwealth",
-        "type": "Forest",
-        "x": 17.7,
-        "y": 20.5,
-        "desc": "An unmarked, dangerous gray-zone woodland separating Capernaum from the Commonwealth heartland, rumored to shelter outlaws, centaurs, and exiled creatures."
-      },
-      {
-        "id": "halfling-community",
-        "name": "Halfling Community (Oak of Mamre)",
-        "faction": "Commonwealth",
-        "type": "Settlement",
-        "x": 27.2,
-        "y": 25.6,
-        "desc": "A quiet, devout halfling community at the heart of the Mamre Plains who tend the ancient Oak of Mamre—the last known place on Ficena where fairies still live openly on the surface."
-      },
+      { "id": "babel", "name": "Babel", "faction": "Commonwealth", "type": "Capital", "x": 27.2, "y": 13.1, "desc": "Capital of the Multi-Racial Commonwealth and a bustling democracy of ~100,000 residents on the Bay of Galilee. Built around the ancient Tower of Babel, it houses diplomatic quarters and the MRC Congress." },
+      { "id": "tyre", "name": "Tyre", "faction": "Commonwealth", "type": "Aquatic City", "x": 23.8, "y": 17.9, "desc": "The only known active underwater city on Ficena, nestled inside the Bay of Galilee and home to roughly 20,000 Merfolk and Koa-Toa who trade pearls, salvage, and coastal goods with the surface." },
+      { "id": "joppa", "name": "Joppa", "faction": "Commonwealth", "type": "Port Town", "x": 42.3, "y": 15.8, "desc": "A weathered fishing and shipping port on the Erythrean Sea, famed for Ficena's boldest sailors, bustling fish markets, and tales of shipwrecks along the northern horizon." },
+      { "id": "jericho", "name": "Jericho", "faction": "Commonwealth", "type": "Town", "x": 42.6, "y": 29.8, "desc": "A warm, tight-knit vacation spot tucked inside the Jordan Valley, known as a peaceful retreat for travelers from across Ficena." },
+      { "id": "mamre-plains", "name": "Mamre Plains", "faction": "Commonwealth", "type": "Settlement", "x": 26.9, "y": 30.4, "desc": "Rolling, sun-drenched grasslands stretching southwest of Gilead Pass—easy open terrain dotted with halfling homesteads and quiet roads leading toward the Sinai foothills." },
+      { "id": "capernaum", "name": "Capernaum", "faction": "Commonwealth", "type": "Town", "x": 8.2, "y": 16.3, "desc": "An independent Dragonborn stronghold perched on the far northwestern edge of Ficena, separated from the rest of the Commonwealth by wild forests and rugged coast." },
+      { "id": "jordan-valley", "name": "Jordan Valley", "faction": "Commonwealth", "type": "Region", "x": 45.6, "y": 23.3, "desc": "A sheltered, fertile valley ringing Lake Jordan where displaced magical creatures—gnomes, satyrs, genasi, and others—found sanctuary after The Turning." },
+      { "id": "gilead-pass", "name": "Gilead Pass", "faction": "Commonwealth", "type": "Pass", "x": 31.6, "y": 21, "desc": "A vital mountain bottleneck between the Jordan Hills and the Bay of Galilee, serving as the primary landward gateway controlling access to Babel and the Mamre Plains." },
+      { "id": "sinai-forest", "name": "Sinai Forest", "faction": "Commonwealth", "type": "Forest", "x": 17.7, "y": 20.5, "desc": "An unmarked, dangerous gray-zone woodland separating Capernaum from the Commonwealth heartland, rumored to shelter outlaws, centaurs, and exiled creatures." },
+      { "id": "halfling-community", "name": "Halfling Community (Oak of Mamre)", "faction": "Commonwealth", "type": "Settlement", "x": 27.2, "y": 25.6, "desc": "A quiet, devout halfling community at the heart of the Mamre Plains who tend the ancient Oak of Mamre—the last known place on Ficena where fairies still live openly on the surface." },
 
-      // ==========================================
       // THE EMPIRE
-      // ==========================================
-      {
-        "id": "smyrna",
-        "name": "Smyrna",
-        "faction": "The Empire",
-        "type": "Capital",
-        "x": 52.1,
-        "y": 56.8,
-        "desc": "Monarchical capital of The Empire (~100,000 population) on the shores of Lake Antioch. Behind its proud stone gates and Grand Jousting Stadium lies fierce human-first sentiment."
-      },
-      {
-        "id": "bochim",
-        "name": "Bochim",
-        "faction": "The Empire",
-        "type": "Town",
-        "x": 40.1,
-        "y": 31.9,
-        "desc": "A walled border town at the main entryway into the Jordan Valley, positioned along the northern edge of the Axial Forest and home to timber yards, farms, and the Church of the Nexus."
-      },
-      {
-        "id": "elim",
-        "name": "Elim",
-        "faction": "The Empire",
-        "type": "Mining Base",
-        "x": 39.4,
-        "y": 43.2,
-        "desc": "A rough, high-altitude mining camp dug into the Zion Mountains, supplying Imperial blacksmiths with iron ore and heavy timber braces braced against the mountain fog."
-      },
-      {
-        "id": "lydia",
-        "name": "Lydia",
-        "faction": "The Empire",
-        "type": "Town",
-        "x": 58.2,
-        "y": 47.9,
-        "desc": "A busy crossroads town guarding the eastern river bridges toward the Wastelands road, choked with Imperial supply carts, quarry stone, and travelers bound for Smyrna."
-      },
-      {
-        "id": "axial-forest",
-        "name": "Axial Forest",
-        "faction": "The Empire",
-        "type": "Forest",
-        "x": 35.2,
-        "y": 35.1,
-        "desc": "A dense, mist-heavy woodland blanketing central Ficena between Bochim and Elim, its high-altitude ravines hiding stubborn remnants of old fey communities."
-      },
-      {
-        "id": "eshkol",
-        "name": "Valley of Eshkol",
-        "faction": "The Empire",
-        "type": "Valley",
-        "x": 29.8,
-        "y": 52.9,
-        "desc": "Also called the Eshkol Forest; a sweeping southern woodland within Imperial borders, separating the Zion Mountains from the coastal approaches to Ophir."
-      },
-      {
-        "id": "zion-mountains",
-        "name": "Zion Mountains",
-        "faction": "The Empire",
-        "type": "Mountains",
-        "x": 36.3,
-        "y": 48.1,
-        "desc": "A rugged central mountain range dividing northern Imperial roads from the southern valleys, rich in ore veins and steep quarry shafts."
-      },
-      {
-        "id": "golden-gap",
-        "name": "The Golden Gap",
-        "faction": "The Empire",
-        "type": "Pass",
-        "x": 48.8,
-        "y": 35.3,
-        "desc": "The broad strategic corridor running between the Jordan Hills and Mount Golgotha, serving as the main artery linking central Ficena to the eastern frontier."
-      },
-      {
-        "id": "valley-of-elah",
-        "name": "Valley of Elah",
-        "faction": "The Empire",
-        "type": "Valley",
-        "x": 47,
-        "y": 45,
-        "desc": "Also called the Elah Forest; a lush central valley once scarred by the first battles of the Fracturing, now supporting Imperial farms, wildlife, and hidden bandit camps."
-      },
+      { "id": "smyrna", "name": "Smyrna", "faction": "The Empire", "type": "Capital", "x": 52.1, "y": 56.8, "desc": "Monarchical capital of The Empire (~100,000 population) on the shores of Lake Antioch. Behind its proud stone gates and Grand Jousting Stadium lies fierce human-first sentiment." },
+      { "id": "bochim", "name": "Bochim", "faction": "The Empire", "type": "Town", "x": 40.1, "y": 31.9, "desc": "A walled border town at the main entryway into the Jordan Valley, positioned along the northern edge of the Axial Forest and home to timber yards, farms, and the Church of the Nexus." },
+      { "id": "elim", "name": "Elim", "faction": "The Empire", "type": "Mining Base", "x": 39.4, "y": 43.2, "desc": "A rough, high-altitude mining camp dug into the Zion Mountains, supplying Imperial blacksmiths with iron ore and heavy timber braces braced against the mountain fog." },
+      { "id": "lydia", "name": "Lydia", "faction": "The Empire", "type": "Town", "x": 58.2, "y": 47.9, "desc": "A busy crossroads town guarding the eastern river bridges toward the Wastelands road, choked with Imperial supply carts, quarry stone, and travelers bound for Smyrna." },
+      { "id": "axial-forest", "name": "Axial Forest", "faction": "The Empire", "type": "Forest", "x": 35.2, "y": 35.1, "desc": "A dense, mist-heavy woodland blanketing central Ficena between Bochim and Elim, its high-altitude ravines hiding stubborn remnants of old fey communities." },
+      { "id": "eshkol", "name": "Valley of Eshkol", "faction": "The Empire", "type": "Valley", "x": 29.8, "y": 52.9, "desc": "Also called the Eshkol Forest; a sweeping southern woodland within Imperial borders, separating the Zion Mountains from the coastal approaches to Ophir." },
+      { "id": "zion-mountains", "name": "Zion Mountains", "faction": "The Empire", "type": "Mountains", "x": 36.3, "y": 48.1, "desc": "A rugged central mountain range dividing northern Imperial roads from the southern valleys, rich in ore veins and steep quarry shafts." },
+      { "id": "golden-gap", "name": "The Golden Gap", "faction": "The Empire", "type": "Pass", "x": 48.8, "y": 35.3, "desc": "The broad strategic corridor running between the Jordan Hills and Mount Golgotha, serving as the main artery linking central Ficena to the eastern frontier." },
+      { "id": "valley-of-elah", "name": "Valley of Elah", "faction": "The Empire", "type": "Valley", "x": 47, "y": 45, "desc": "Also called the Elah Forest; a lush central valley once scarred by the first battles of the Fracturing, now supporting Imperial farms, wildlife, and hidden bandit camps." },
 
-      // ==========================================
       // ELVEN DOMINION
-      // ==========================================
-      {
-        "id": "ophir",
-        "name": "Ophir",
-        "faction": "Elven Dominion",
-        "type": "Major City",
-        "x": 32.9,
-        "y": 64.9,
-        "desc": "A graceful elven trade hub on the southwestern coast controlling the Port of Ophir and serving as the mainland's launch point for Eden."
-      },
-      {
-        "id": "sidon",
-        "name": "Sidon",
-        "faction": "Elven Dominion",
-        "type": "Port City",
-        "x": 47.5,
-        "y": 79.6,
-        "desc": "An elven coastal port on the southern sea, supplying ships, scholars, and rare cargo making the crossing to the volcanic island of Cana."
-      },
-      {
-        "id": "ashdod",
-        "name": "Ashdod",
-        "faction": "Elven Dominion",
-        "type": "City",
-        "x": 55.3,
-        "y": 68.1,
-        "desc": "A busy lakeside city along the southern edge of Lake Antioch, linking the Elven Dominion's forests eastward toward the Judean Desert and Shur-Tor."
-      },
-      {
-        "id": "haran",
-        "name": "Haran",
-        "faction": "Elven Dominion",
-        "type": "Town",
-        "x": 40.5,
-        "y": 60.1,
-        "desc": "A quiet northern elven town straddling the edge of the Lowland Forest along the Zered River crossing toward Imperial territory."
-      },
-      {
-        "id": "judean-desert",
-        "name": "Judean Desert",
-        "faction": "Elven Dominion",
-        "type": "Desert",
-        "x": 59.2,
-        "y": 78.7,
-        "desc": "A sun-bleached, arid expanse stretching across Ficena's southern interior between the Lowland Forest and the icy foothills of the Shur Mountains."
-      },
-      {
-        "id": "lowland-forest",
-        "name": "The Lowland Forest",
-        "faction": "Elven Dominion",
-        "type": "Forest",
-        "x": 46,
-        "y": 70.4,
-        "desc": "A lush, rain-soaked woodland irrigated by the Sea of Galilee and Zered River, carpeted in thick mud, towering roots, and damp coastal mist."
-      },
+      { "id": "ophir", "name": "Ophir", "faction": "Elven Dominion", "type": "Major City", "x": 32.9, "y": 64.9, "desc": "A graceful elven trade hub on the southwestern coast controlling the Port of Ophir and serving as the mainland's launch point for Eden." },
+      { "id": "sidon", "name": "Sidon", "faction": "Elven Dominion", "type": "Port City", "x": 47.5, "y": 79.6, "desc": "An elven coastal port on the southern sea, supplying ships, scholars, and rare cargo making the crossing to the volcanic island of Cana." },
+      { "id": "ashdod", "name": "Ashdod", "faction": "Elven Dominion", "type": "City", "x": 55.3, "y": 68.1, "desc": "A busy lakeside city along the southern edge of Lake Antioch, linking the Elven Dominion's forests eastward toward the Judean Desert and Shur-Tor." },
+      { "id": "haran", "name": "Haran", "faction": "Elven Dominion", "type": "Town", "x": 40.5, "y": 60.1, "desc": "A quiet northern elven town straddling the edge of the Lowland Forest along the Zered River crossing toward Imperial territory." },
+      { "id": "judean-desert", "name": "Judean Desert", "faction": "Elven Dominion", "type": "Desert", "x": 59.2, "y": 78.7, "desc": "A sun-bleached, arid expanse stretching across Ficena's southern interior between the Lowland Forest and the icy foothills of the Shur Mountains." },
+      { "id": "lowland-forest", "name": "The Lowland Forest", "faction": "Elven Dominion", "type": "Forest", "x": 46, "y": 70.4, "desc": "A lush, rain-soaked woodland irrigated by the Sea of Galilee and Zered River, carpeted in thick mud, towering roots, and damp coastal mist." },
 
-      // ==========================================
       // SINAIAN DWARVES
-      // ==========================================
-      {
-        "id": "petra",
-        "name": "Petra",
-        "faction": "Sinaian Dwarves",
-        "type": "Capital",
-        "x": 22,
-        "y": 42.1,
-        "desc": "The formidable dwarven capital carved straight into the cliffs of the Sinai Mountains, allied with humans since the Dwarven Division."
-      },
-      {
-        "id": "sinai-mountains",
-        "name": "Sinai Mountains",
-        "faction": "Sinaian Dwarves",
-        "type": "Mountains",
-        "x": 17.1,
-        "y": 37.4,
-        "desc": "Jagged western peaks controlled by the Sinaian Dwarves, rich in stone quarries, deep mine shafts, and winding foothill passes."
-      },
+      { "id": "petra", "name": "Petra", "faction": "Sinaian Dwarves", "type": "Capital", "x": 22, "y": 42.1, "desc": "The formidable dwarven capital carved straight into the cliffs of the Sinai Mountains, allied with humans since the Dwarven Division." },
+      { "id": "sinai-mountains", "name": "Sinai Mountains", "faction": "Sinaian Dwarves", "type": "Mountains", "x": 17.1, "y": 37.4, "desc": "Jagged western peaks controlled by the Sinaian Dwarves, rich in stone quarries, deep mine shafts, and winding foothill passes." },
 
-      // ==========================================
       // SHURISH DWARVES
-      // ==========================================
-      {
-        "id": "shur-tor",
-        "name": "Shur-Tor",
-        "faction": "Shurish Dwarves",
-        "type": "Capital",
-        "x": 81.2,
-        "y": 82.1,
-        "desc": "The secluded stronghold of the Shurish Dwarves, hidden beneath snow-capped peaks inside iridescent ice caves warmed by rare volcanic vents."
-      },
-      {
-        "id": "shur-mountains",
-        "name": "Shur Mountains",
-        "faction": "Shurish Dwarves",
-        "type": "Mountains",
-        "x": 79.1,
-        "y": 90,
-        "desc": "A towering wall of jagged, ice-locked peaks piercing Ficena's coldest skies, carved by massive blue glaciers that feed the Tigris and Euphrates rivers."
-      },
+      { "id": "shur-tor", "name": "Shur-Tor", "faction": "Shurish Dwarves", "type": "Capital", "x": 81.2, "y": 82.1, "desc": "The secluded stronghold of the Shurish Dwarves, hidden beneath snow-capped peaks inside iridescent ice caves warmed by rare volcanic vents." },
+      { "id": "shur-mountains", "name": "Shur Mountains", "faction": "Shurish Dwarves", "type": "Mountains", "x": 79.1, "y": 90, "desc": "A towering wall of jagged, ice-locked peaks piercing Ficena's coldest skies, carved by massive blue glaciers that feed the Tigris and Euphrates rivers." },
 
-      // ==========================================
       // ORC KINGDOM
-      // ==========================================
-      {
-        "id": "sodom",
-        "name": "Sodom",
-        "faction": "Orc Kingdom",
-        "type": "Stronghold",
-        "x": 71.9,
-        "y": 25.5,
-        "desc": "A brutal, sprawling orcish stronghold built beside The Ebony Pass—the violent heart of the Wastelands where strength alone dictates law."
-      },
-      {
-        "id": "gomorrah",
-        "name": "Gomorrah",
-        "faction": "Orc Kingdom",
-        "type": "Coastal Town",
-        "x": 76.4,
-        "y": 42.9,
-        "desc": "A gritty eastern port town on the ash-stained coast of The Wastelands, known for rough docks, smuggling runs, and sheltering displaced tieflings."
-      },
-      {
-        "id": "golgotha",
-        "name": "Mount Golgotha",
-        "faction": "Orc Kingdom",
-        "type": "Volcano",
-        "x": 66,
-        "y": 22.5,
-        "desc": "A massive, dormant volcano towering over northern Ficena whose catastrophic eruption 900 years ago buried the eastern plains in ash and reshaped the continent."
-      },
-      {
-        "id": "wastelands",
-        "name": "The Wastelands",
-        "faction": "Orc Kingdom",
-        "type": "Region",
-        "x": 67.5,
-        "y": 59.6,
-        "desc": "One of Ficena's largest and most desolate territories—an ash-choked expanse littered with abandoned towns, orcish camps, and roads connecting Gomorrah to Sodom."
-      },
-      {
-        "id": "ebony-pass",
-        "name": "The Ebony Pass",
-        "faction": "Orc Kingdom",
-        "type": "Pass",
-        "x": 64.5,
-        "y": 27.7,
-        "desc": "A narrow, fortified gap cutting between the Ararat Mountains and Mount Golgotha, acting as the primary chokepoint in and out of the Wastelands."
-      },
+      { "id": "sodom", "name": "Sodom", "faction": "Orc Kingdom", "type": "Stronghold", "x": 71.9, "y": 25.5, "desc": "A brutal, sprawling orcish stronghold built beside The Ebony Pass—the violent heart of the Wastelands where strength alone dictates law." },
+      { "id": "gomorrah", "name": "Gomorrah", "faction": "Orc Kingdom", "type": "Coastal Town", "x": 76.4, "y": 42.9, "desc": "A gritty eastern port town on the ash-stained coast of The Wastelands, known for rough docks, smuggling runs, and sheltering displaced tieflings." },
+      { "id": "golgotha", "name": "Mount Golgotha", "faction": "Orc Kingdom", "type": "Volcano", "x": 66, "y": 22.5, "desc": "A massive, dormant volcano towering over northern Ficena whose catastrophic eruption 900 years ago buried the eastern plains in ash and reshaped the continent." },
+      { "id": "wastelands", "name": "The Wastelands", "faction": "Orc Kingdom", "type": "Region", "x": 67.5, "y": 59.6, "desc": "One of Ficena's largest and most desolate territories—an ash-choked expanse littered with abandoned towns, orcish camps, and roads connecting Gomorrah to Sodom." },
+      { "id": "ebony-pass", "name": "The Ebony Pass", "faction": "Orc Kingdom", "type": "Pass", "x": 64.5, "y": 27.7, "desc": "A narrow, fortified gap cutting between the Ararat Mountains and Mount Golgotha, acting as the primary chokepoint in and out of the Wastelands." },
 
-      // ==========================================
       // ISLANDS
-      // ==========================================
-      {
-        "id": "eden",
-        "name": "Eden",
-        "faction": "Islands",
-        "type": "Island",
-        "x": 16.3,
-        "y": 73.7,
-        "desc": "A shrouded, fiercely guarded island off the southwestern coast reachable only through the Port of Ophir—almost nothing is known of what lies beyond its mist, as no outsider has ever been allowed to set foot on its shores."
-      },
-      {
-        "id": "cana",
-        "name": "Cana",
-        "faction": "Islands",
-        "type": "Island",
-        "x": 42.6,
-        "y": 80.9,
-        "desc": "A distant, secretive island out across the southern sea. Little is known about what happens behind its horizon, and ships out of Sidon are the only vessels permitted near its waters."
-      },
-      {
-        "id": "tanniyn",
-        "name": "Isle of Tanniyn",
-        "faction": "Islands",
-        "type": "Island",
-        "x": 6.5,
-        "y": 30.8,
-        "desc": "A steep, jagged mountain island rising out of the western waters. It is uninhabited, rugged, and entirely empty."
-      },
+      { "id": "eden", "name": "Eden", "faction": "Islands", "type": "Island", "x": 16.3, "y": 73.7, "desc": "A shrouded, fiercely guarded island off the southwestern coast reachable only through the Port of Ophir—almost nothing is known of what lies beyond its mist, as no outsider has ever been allowed to set foot on its shores." },
+      { "id": "cana", "name": "Cana", "faction": "Islands", "type": "Island", "x": 42.6, "y": 80.9, "desc": "A distant, secretive island out across the southern sea. Little is known about what happens behind its horizon, and ships out of Sidon are the only vessels permitted near its waters." },
+      { "id": "tanniyn", "name": "Isle of Tanniyn", "faction": "Islands", "type": "Island", "x": 6.5, "y": 30.8, "desc": "A steep, jagged mountain island rising out of the western waters. It is uninhabited, rugged, and entirely empty." },
 
-      // ==========================================
       // WATERWAYS
-      // ==========================================
-      {
-        "id": "erythrean-sea",
-        "name": "Erythrean Sea",
-        "faction": "Waterways",
-        "type": "Sea",
-        "x": 46.2,
-        "y": 7.4,
-        "desc": "The vast northern and western sea bordering Joppa and the Bay of Galilee, stretching out into uncharted, fog-choked waters around the Isle of Tanniyn."
-      },
-      {
-        "id": "zered-river",
-        "name": "Zered River",
-        "faction": "Waterways",
-        "type": "River",
-        "x": 41,
-        "y": 58.1,
-        "desc": "A wide central river winding past Smyrna's Zered River Gate and separating the Elven Dominion's northern border from Imperial territory."
-      },
-      {
-        "id": "tigris-river",
-        "name": "Tigris River",
-        "faction": "Waterways",
-        "type": "River",
-        "x": 74.6,
-        "y": 73.4,
-        "desc": "A freezing, slush-choked eastern river carved by Shurian glaciers, rushing northward out of the Shur Mountains toward the eastern sea."
-      },
-      {
-        "id": "nile-river",
-        "name": "Nile River",
-        "faction": "Waterways",
-        "type": "River",
-        "x": 63.9,
-        "y": 67.6,
-        "desc": "A broad river system marking the northern boundary of the Elven Dominion and carrying glacial runoff along the southern rim of The Wastelands."
-      },
-      {
-        "id": "zarqa-river",
-        "name": "Zarqa River",
-        "faction": "Waterways",
-        "type": "River",
-        "x": 60.4,
-        "y": 37.5,
-        "desc": "A desolate river tracing the western edge of The Wastelands near the Ararat Mountains, feeding local cisterns and orcish staging camps."
-      },
-      {
-        "id": "sinai-peninsula",
-        "name": "Sinai Peninsula",
-        "faction": "Waterways",
-        "type": "Region",
-        "x": 11.9,
-        "y": 27.3,
-        "desc": "A windswept rocky peninsula on Ficena's northwestern edge, draped in the Sinai Forest and looking directly across the water at the Isle of Tanniyn."
-      },
-      {
-        "id": "sea-of-galilee",
-        "name": "Sea of Galilee",
-        "faction": "Waterways",
-        "type": "Sea",
-        "x": 30.1,
-        "y": 75.1,
-        "desc": "The sweeping southern sea bordering the Elven Dominion, the Port of Ophir, and the distant crossings to both Eden and Cana."
-      },
-      {
-        "id": "jordan-river",
-        "name": "Jordan River",
-        "faction": "Waterways",
-        "type": "River",
-        "x": 49.3,
-        "y": 30.9,
-        "desc": "A clear highland river flowing off the Jordan Hills to feed Lake Jordan and irrigate the fertile settlements of the Jordan Valley."
-      },
-      {
-        "id": "port-of-ophir",
-        "name": "Port of Ophir",
-        "faction": "Waterways",
-        "type": "Port",
-        "x": 32.8,
-        "y": 67.6,
-        "desc": "A heavily fortified elven harbor beneath Ophir—the mainland's tightly controlled gateway for ships sailing across the Sea of Galilee toward Eden."
-      },
-      {
-        "id": "bay-of-galilee",
-        "name": "Bay of Galilee",
-        "faction": "Waterways",
-        "type": "Waterway",
-        "x": 29.1,
-        "y": 18.7,
-        "desc": "A broad northern bay framed by Babel and the submerged city of Tyre, opening directly into the Erythrean Sea."
-      },
-      {
-        "id": "lake-antioch",
-        "name": "Lake of Antioch",
-        "faction": "Waterways",
-        "type": "Waterway",
-        "x": 55.8,
-        "y": 60.8,
-        "desc": "A wide central lake bordering Smyrna, the Elven Dominion, and The Wastelands. Its lifeless waters glow with eerie green \"ghost lights\" rising from the rusting anti-magic anchors laid over sunken Lumeria."
-      },
-      {
-        "id": "lake-jordan",
-        "name": "Lake Jordan",
-        "faction": "Waterways",
-        "type": "Lake",
-        "x": 43.5,
-        "y": 25.1,
-        "desc": "A tranquil freshwater lake at the heart of the Jordan Valley, ringed by hills and supplying the Jordan River."
-      },
-      {
-        "id": "euphrates-river",
-        "name": "Euphrates River",
-        "faction": "Waterways",
-        "type": "River",
-        "x": 72.7,
-        "y": 78.2,
-        "desc": "A cold, swift glacial river rushing down from the snowcaps of the Shur Mountains beside the Tigris, feeding into the Nile River system."
-      }
+      { "id": "erythrean-sea", "name": "Erythrean Sea", "faction": "Waterways", "type": "Sea", "x": 46.2, "y": 7.4, "desc": "The vast northern and western sea bordering Joppa and the Bay of Galilee, stretching out into uncharted, fog-choked waters around the Isle of Tanniyn." },
+      { "id": "zered-river", "name": "Zered River", "faction": "Waterways", "type": "River", "x": 41, "y": 58.1, "desc": "A wide central river winding past Smyrna's Zered River Gate and separating the Elven Dominion's northern border from Imperial territory." },
+      { "id": "tigris-river", "name": "Tigris River", "faction": "Waterways", "type": "River", "x": 74.6, "y": 73.4, "desc": "A freezing, slush-choked eastern river carved by Shurian glaciers, rushing northward out of the Shur Mountains toward the eastern sea." },
+      { "id": "nile-river", "name": "Nile River", "faction": "Waterways", "type": "River", "x": 63.9, "y": 67.6, "desc": "A broad river system marking the northern boundary of the Elven Dominion and carrying glacial runoff along the southern rim of The Wastelands." },
+      { "id": "zarqa-river", "name": "Zarqa River", "faction": "Waterways", "type": "River", "x": 60.4, "y": 37.5, "desc": "A desolate river tracing the western edge of The Wastelands near the Ararat Mountains, feeding local cisterns and orcish staging camps." },
+      { "id": "sinai-peninsula", "name": "Sinai Peninsula", "faction": "Waterways", "type": "Region", "x": 11.9, "y": 27.3, "desc": "A windswept rocky peninsula on Ficena's northwestern edge, draped in the Sinai Forest and looking directly across the water at the Isle of Tanniyn." },
+      { "id": "sea-of-galilee", "name": "Sea of Galilee", "faction": "Waterways", "type": "Sea", "x": 30.1, "y": 75.1, "desc": "The sweeping southern sea bordering the Elven Dominion, the Port of Ophir, and the distant crossings to both Eden and Cana." },
+      { "id": "jordan-river", "name": "Jordan River", "faction": "Waterways", "type": "River", "x": 49.3, "y": 30.9, "desc": "A clear highland river flowing off the Jordan Hills to feed Lake Jordan and irrigate the fertile settlements of the Jordan Valley." },
+      { "id": "port-of-ophir", "name": "Port of Ophir", "faction": "Waterways", "type": "Port", "x": 32.8, "y": 67.6, "desc": "A heavily fortified elven harbor beneath Ophir—the mainland's tightly controlled gateway for ships sailing across the Sea of Galilee toward Eden." },
+      { "id": "bay-of-galilee", "name": "Bay of Galilee", "faction": "Waterways", "type": "Waterway", "x": 29.1, "y": 18.7, "desc": "A broad northern bay framed by Babel and the submerged city of Tyre, opening directly into the Erythrean Sea." },
+      { "id": "lake-antioch", "name": "Lake of Antioch", "faction": "Waterways", "type": "Waterway", "x": 55.8, "y": 60.8, "desc": "A wide central lake bordering Smyrna, the Elven Dominion, and The Wastelands. Its lifeless waters glow with eerie green \"ghost lights\" rising from the rusting anti-magic anchors laid over sunken Lumeria." },
+      { "id": "lake-jordan", "name": "Lake Jordan", "faction": "Waterways", "type": "Lake", "x": 43.5, "y": 25.1, "desc": "A tranquil freshwater lake at the heart of the Jordan Valley, ringed by hills and supplying the Jordan River." },
+      { "id": "euphrates-river", "name": "Euphrates River", "faction": "Waterways", "type": "River", "x": 72.7, "y": 78.2, "desc": "A cold, swift glacial river rushing down from the snowcaps of the Shur Mountains beside the Tigris, feeding into the Nile River system." }
     ];
 
     const WORLD_HISTORY = [
-      {
-        title: "Pre-Fracturing",
-        time: "0 of the 1st Era - 300 of the 5th Era (23,456 Years Ago)",
-        desc: "For nearly 5,000 years before the Great War of 18,156 PC, the races of Ficena coexisted in a delicate balance, bound by trade, diplomacy, and shared survival against natural and monstrous threats. While each race maintained its own lands—humans in fertile plains, elves in forests, dwarves in mountains, orcs in frontier lands, elves on the southern coasts and magical beings scattered throughout—they relied on one another for resources, knowledge, and protection. However, growing human ambition, territorial disputes, and deep-seated prejudices gradually eroded this balance, leading to the eventual collapse of coexistence and the rise of the factions after The Fracturing of Ficena."
-      },
-      {
-        title: "The Fracturing of Ficena",
-        time: "300-435 of the 5th Era (18,156 Years Ago)",
-        desc: "For centuries, the races had existed in uneasy balance. Trade, skirmishes, and small-scale conflicts were common, but a full-scale war had never erupted. That changed when human warlords, seeking more land and power, declared that mankind was destined to rule over all.\n\n• The humans, ambitious and expansionist, sought to unify all races under their rule.\n• The elves, proud and isolationist, rejected humanity’s growing influence.\n• The dwarves were split—some saw potential in aligning with humans, while others sought independence.\n• The orcs, long disorganized, saw the chaos as an opportunity to conquer and destroy.\n• The magical beings—Genasi, Satyrs, Fairies, Dragonborn, and others—were caught in the middle, forced to fight or flee.\n• The war began when King Varros of the Humans led a brutal campaign into the Valley of Elah, claiming it as the rightful domain of mankind. This caused all out war for over 100 years. Eventually ending when the elves left Ficena with Eden and the dwarves separated into two sides and isolated themselves as well."
-      },
-      {
-        title: "The Sundering of Eden",
-        time: "435 of the 5th Era (18,021 Years Ago)",
-        desc: "The land of Eden, once a paradise untouched by war, was severed from the rest of the world when the Elves enacted an ancient ritual. Fearing the corruption of mortals and the ongoing wars of men and dwarves, the Elves sealed Eden away, creating powerful barriers of magic to ensure their civilization remained pure. This left the mainland kingdoms to share the scraps of knowledge and land."
-      },
-      {
-        title: "The Dwarven Division",
-        time: "435 of the 5th Era (18,021 Years Ago)",
-        desc: "Following centuries of war between humans, elves, dwarves, and magical creatures, when the elves left Ficena and ended the war, the dwarves separated into two factions. Those that chose isolation over the humans and other races took to the now Shur-Tor mountains led by King Shur the 12th, those that chose the humans as allies took to the Sinian mountains. Thus creating two factions of dwarves."
-      },
-      {
-        title: "The Founding of The City of Babel",
-        time: "440 of the 5th Era (18,016 Years Ago)",
-        desc: "Following centuries of war between humans, elves, dwarves, and magical creatures, a coalition sought to create a neutral city where all races could coexist peacefully. The city of Babel was founded as a hub, its location at the Bay of Galilee making it a center for trade, diplomacy, and governance."
-      },
-      {
-        title: "The Founding of The Multi-Racial Commonwealth",
-        time: "447 of the 5th Era (18,009 Years Ago)",
-        desc: "Over time, the Commonwealth formed around Babel, incorporating nearby regions into a multi-racial alliance, though tensions still exist between races, particularly between humans and magical creatures."
-      },
-      {
-        title: "The Founding of The Sovereign Kingdoms",
-        time: "475 of the 5th Era (17,981 Years Ago)",
-        desc: "Before it was called The Empire, the human-controlled lands were known as The Sovereign Kingdoms. This was a loose coalition of independent mostly human-ruled territories, each governed by its own monarch or warlord. While they shared cultural and trade ties, they lacked a unified government and often engaged in territorial disputes."
-      },
-      {
-        title: "The Silence",
-        time: "760 of the 15th Era (7,696 Years Ago)",
-        desc: "Centuries ago, Cana was known as the most advanced civilization in magic and technology. Then, without warning, all contact with Cana ceased. No messages, no ships, nothing. When explorers finally arrived, they found the city eerily intact but completely abandoned—homes still furnished, food left uneaten. There was no sign of struggle, no bodies, and no explanation."
-      },
-      {
-        title: "The Babel Accord",
-        time: "321 of the 16th Era (7,135 Years Ago)",
-        desc: "After centuries of minor conflicts and racial tensions, the leaders of humans, elves, dwarves, orcs, and magical beings gathered in Babel to establish a long-term peace agreement. The Babel Accord set clear territorial boundaries and trade agreements, helping to stabilize Ficena for thousands of years. Though fragile, this accord maintained relative peace until human expansionism began threatening non-human lands, leading to the slow unraveling of coexistence."
-      },
-      {
-        title: "The Golgotha Eruption",
-        time: "556 of the 22nd Era (900 Years Ago)",
-        desc: "The Golgotha Volcano erupted, throwing ash over nearly half of Ficena, in what is now The Shur Mountains and The Wastelands. The Orc’s took advantage of the mass exodus from the region and have occupied the area ever since, being one of a few species that can withstand the harsh elements permanently."
-      },
-      {
-        title: "The Turning",
-        time: "556 of the 22nd Era (900 Years Ago)",
-        desc: "When the magical creatures calling the Canaan Valley (now The Wastelands) were forced to leave after the Golgotha Eruption, they went west to the Valley of Elah. Mankind has called Central Ficena home for thousands of years, and this mass immigration was unlike anything they had seen before. Mankind already had a disliking for magical creatures and the influx of migrants into their cities and towns caused frustration and strain on the local infrastructure and food supplies. It didn’t take long for Mankind to turn on these creatures and ban them from everywhere Mankind ruled, which at the time was most of Ficena. Many creatures sought refuge in the Valley of Jordan which Man found sufficient (Gnome, Genasi, Fairy, Satyr, Halfings others were not so lucky and have significantly dwindled in numbers or disappeared completely (Giants, Dragonborn, Centaur, Lizardfolk, Goblins, Kenku, Minotaur). There was a large city named Lumeria in the Lake of Antioch for aquatic fey (Merfolk, KoaToa, and Naga) and The Empire decided to salt the water with anti-magic iron anchors to drive them out and prevent their return. This has caused the lake to be uninhabitable to fish as well. These anchors are now rusting and leaking magical radiation into the bay. Sailors report \"ghost lights\" under the surface—echoes of the Fey city. Causing the lake to have northern lights esque effects under the water. The ruins of the city are left under the lake."
-      },
-      {
-        title: "The Founding of The Orc Kingdom",
-        time: "557 of the 22nd Era (899 Years Ago)",
-        desc: "Before the eruption of Mount Golgotha, the land that is now the Wastelands was lush and full of life, home to a variety of magical creatures and nomadic orc tribes. When the volcano erupted, it obliterated the region, forcing most creatures to flee west into human and dwarven lands, sparking conflicts that led to The Turning. The orcs, however, proved resilient, adapting to the harsh environment. Over time, they established Sodom, a brutal stronghold, and claimed the entire wasteland as their own, carving out a lawless kingdom where strength alone dictates power."
-      },
-      {
-        title: "The Founding of The Empire",
-        time: "560 of the 22nd Era (896 Years Ago)",
-        desc: "For thousands of years, mankind ruled much of Ficena under the guise of The Sovereign Kingdom, but they shared their lands with magical creatures. However, after the Golgotha Eruption, a massive influx of displaced magical beings entered human territories. The resulting tensions led to widespread fear, resentment, and violence, culminating in The Turning—a mass expulsion of magical creatures from human lands. This event and the creation of the Orc Kingdom solidified the Empire’s control over central Ficena, shaping its identity as a human-supremacist state where non-humans are either second-class citizens or outright unwelcome"
-      }
+      { title: "Pre-Fracturing", time: "0 of the 1st Era - 300 of the 5th Era (23,456 Years Ago)", desc: "For nearly 5,000 years before the Great War of 18,156 PC, the races of Ficena coexisted in a delicate balance, bound by trade, diplomacy, and shared survival against natural and monstrous threats. While each race maintained its own lands—humans in fertile plains, elves in forests, dwarves in mountains, orcs in frontier lands, elves on the southern coasts and magical beings scattered throughout—they relied on one another for resources, knowledge, and protection. However, growing human ambition, territorial disputes, and deep-seated prejudices gradually eroded this balance, leading to the eventual collapse of coexistence and the rise of the factions after The Fracturing of Ficena." },
+      { title: "The Fracturing of Ficena", time: "300-435 of the 5th Era (18,156 Years Ago)", desc: "For centuries, the races had existed in uneasy balance. Trade, skirmishes, and small-scale conflicts were common, but a full-scale war had never erupted. That changed when human warlords, seeking more land and power, declared that mankind was destined to rule over all.\n\n• The humans, ambitious and expansionist, sought to unify all races under their rule.\n• The elves, proud and isolationist, rejected humanity’s growing influence.\n• The dwarves were split—some saw potential in aligning with humans, while others sought independence.\n• The orcs, long disorganized, saw the chaos as an opportunity to conquer and destroy.\n• The magical beings—Genasi, Satyrs, Fairies, Dragonborn, and others—were caught in the middle, forced to fight or flee.\n• The war began when King Varros of the Humans led a brutal campaign into the Valley of Elah, claiming it as the rightful domain of mankind. This caused all out war for over 100 years. Eventually ending when the elves left Ficena with Eden and the dwarves separated into two sides and isolated themselves as well." },
+      { title: "The Sundering of Eden", time: "435 of the 5th Era (18,021 Years Ago)", desc: "The land of Eden, once a paradise untouched by war, was severed from the rest of the world when the Elves enacted an ancient ritual. Fearing the corruption of mortals and the ongoing wars of men and dwarves, the Elves sealed Eden away, creating powerful barriers of magic to ensure their civilization remained pure. This left the mainland kingdoms to share the scraps of knowledge and land." },
+      { title: "The Dwarven Division", time: "435 of the 5th Era (18,021 Years Ago)", desc: "Following centuries of war between humans, elves, dwarves, and magical creatures, when the elves left Ficena and ended the war, the dwarves separated into two factions. Those that chose isolation over the humans and other races took to the now Shur-Tor mountains led by King Shur the 12th, those that chose the humans as allies took to the Sinian mountains. Thus creating two factions of dwarves." },
+      { title: "The Founding of The City of Babel", time: "440 of the 5th Era (18,016 Years Ago)", desc: "Following centuries of war between humans, elves, dwarves, and magical creatures, a coalition sought to create a neutral city where all races could coexist peacefully. The city of Babel was founded as a hub, its location at the Bay of Galilee making it a center for trade, diplomacy, and governance." },
+      { title: "The Founding of The Multi-Racial Commonwealth", time: "447 of the 5th Era (18,009 Years Ago)", desc: "Over time, the Commonwealth formed around Babel, incorporating nearby regions into a multi-racial alliance, though tensions still exist between races, particularly between humans and magical creatures." },
+      { title: "The Founding of The Sovereign Kingdoms", time: "475 of the 5th Era (17,981 Years Ago)", desc: "Before it was called The Empire, the human-controlled lands were known as The Sovereign Kingdoms. This was a loose coalition of independent mostly human-ruled territories, each governed by its own monarch or warlord. While they shared cultural and trade ties, they lacked a unified government and often engaged in territorial disputes." },
+      { title: "The Silence", time: "760 of the 15th Era (7,696 Years Ago)", desc: "Centuries ago, Cana was known as the most advanced civilization in magic and technology. Then, without warning, all contact with Cana ceased. No messages, no ships, nothing. When explorers finally arrived, they found the city eerily intact but completely abandoned—homes still furnished, food left uneaten. There was no sign of struggle, no bodies, and no explanation." },
+      { title: "The Babel Accord", time: "321 of the 16th Era (7,135 Years Ago)", desc: "After centuries of minor conflicts and racial tensions, the leaders of humans, elves, dwarves, orcs, and magical beings gathered in Babel to establish a long-term peace agreement. The Babel Accord set clear territorial boundaries and trade agreements, helping to stabilize Ficena for thousands of years. Though fragile, this accord maintained relative peace until human expansionism began threatening non-human lands, leading to the slow unraveling of coexistence." },
+      { title: "The Golgotha Eruption", time: "556 of the 22nd Era (900 Years Ago)", desc: "The Golgotha Volcano erupted, throwing ash over nearly half of Ficena, in what is now The Shur Mountains and The Wastelands. The Orc’s took advantage of the mass exodus from the region and have occupied the area ever since, being one of a few species that can withstand the harsh elements permanently." },
+      { title: "The Turning", time: "556 of the 22nd Era (900 Years Ago)", desc: "When the magical creatures calling the Canaan Valley (now The Wastelands) were forced to leave after the Golgotha Eruption, they went west to the Valley of Elah. Mankind has called Central Ficena home for thousands of years, and this mass immigration was unlike anything they had seen before. Mankind already had a disliking for magical creatures and the influx of migrants into their cities and towns caused frustration and strain on the local infrastructure and food supplies. It didn’t take long for Mankind to turn on these creatures and ban them from everywhere Mankind ruled, which at the time was most of Ficena. Many creatures sought refuge in the Valley of Jordan which Man found sufficient (Gnome, Genasi, Fairy, Satyr, Halfings others were not so lucky and have significantly dwindled in numbers or disappeared completely (Giants, Dragonborn, Centaur, Lizardfolk, Goblins, Kenku, Minotaur). There was a large city named Lumeria in the Lake of Antioch for aquatic fey (Merfolk, KoaToa, and Naga) and The Empire decided to salt the water with anti-magic iron anchors to drive them out and prevent their return. This has caused the lake to be uninhabitable to fish as well. These anchors are now rusting and leaking magical radiation into the bay. Sailors report \"ghost lights\" under the surface—echoes of the Fey city. Causing the lake to have northern lights esque effects under the water. The ruins of the city are left under the lake." },
+      { title: "The Founding of The Orc Kingdom", time: "557 of the 22nd Era (899 Years Ago)", desc: "Before the eruption of Mount Golgotha, the land that is now the Wastelands was lush and full of life, home to a variety of magical creatures and nomadic orc tribes. When the volcano erupted, it obliterated the region, forcing most creatures to flee west into human and dwarven lands, sparking conflicts that led to The Turning. The orcs, however, proved resilient, adapting to the harsh environment. Over time, they established Sodom, a brutal stronghold, and claimed the entire wasteland as their own, carving out a lawless kingdom where strength alone dictates power." },
+      { title: "The Founding of The Empire", time: "560 of the 22nd Era (896 Years Ago)", desc: "For thousands of years, mankind ruled much of Ficena under the guise of The Sovereign Kingdom, but they shared their lands with magical creatures. However, after the Golgotha Eruption, a massive influx of displaced magical beings entered human territories. The resulting tensions led to widespread fear, resentment, and violence, culminating in The Turning—a mass expulsion of magical creatures from human lands. This event and the creation of the Orc Kingdom solidified the Empire’s control over central Ficena, shaping its identity as a human-supremacist state where non-humans are either second-class citizens or outright unwelcome" }
     ];
 
     // Load saved pin tweaks from browser storage if present
@@ -1343,11 +867,11 @@
     let travelMode = false;
     let travelStart = null;
     let travelEnd = null;
-    let activeRoute = null; // { pathIds, edges, totalMiles, landMiles, seaMiles, totalDaysNormal }
+    let activeRoute = null;
     let traceMode = false;
-    let tracePoints = []; // [[x, y], ...] while clicking along a road
+    let tracePoints = [];
 
-    // Dijkstra shortest-path solver (minimizes travel days at normal pace: 24 mi/d land, 72 mi/d sea)
+    // Dijkstra shortest-path solver
     function findShortestRoute(startId, endId) {
       const graph = {};
       locations.forEach(l => { graph[l.id] = []; });
@@ -1407,14 +931,7 @@
         else landMiles += e.miles;
       }
 
-      return {
-        pathIds,
-        edges,
-        totalMiles: landMiles + seaMiles,
-        landMiles,
-        seaMiles,
-        totalDaysNormal: dist[endId]
-      };
+      return { pathIds, edges, totalMiles: landMiles + seaMiles, landMiles, seaMiles, totalDaysNormal: dist[endId] };
     }
 
     // Images
@@ -1422,11 +939,7 @@
     const imageFailed = { political: false, climate: false };
 
     function loadConfiguredImage(layer, url) {
-      if (!url) {
-        imageFailed[layer] = true;
-        checkMissingBanner();
-        return;
-      }
+      if (!url) { imageFailed[layer] = true; checkMissingBanner(); return; }
       const img = new Image();
       img.onload = () => {
         images[layer] = img;
@@ -1437,10 +950,7 @@
         }
         draw();
       };
-      img.onerror = () => {
-        imageFailed[layer] = true;
-        checkMissingBanner();
-      };
+      img.onerror = () => { imageFailed[layer] = true; checkMissingBanner(); };
       img.src = url;
     }
 
@@ -1527,11 +1037,8 @@
 
     function drawPinShape(x, y, r, loc, color, isSel) {
       const f = loc.faction;
-
       ctx.save();
       ctx.translate(x, y);
-
-      // Dark backing halo for contrast on both maps
       ctx.beginPath();
       ctx.arc(0, 0, r + 4, 0, Math.PI * 2);
       ctx.fillStyle = "rgba(15,20,25,0.82)";
@@ -1542,7 +1049,6 @@
       ctx.lineWidth = isSel ? 2.5 : 1.2;
 
       if (f === "Commonwealth") {
-        // 5-Point Star
         ctx.beginPath();
         for (let i = 0; i < 10; i++) {
           const rad = (i % 2 === 0) ? r + 2.5 : (r + 2.5) * 0.45;
@@ -1550,78 +1056,42 @@
           if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
           else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
         }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
+        ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (f === "The Empire") {
-        // Shield / Crest
         ctx.beginPath();
         ctx.moveTo(-r * 0.85, -r * 0.85);
         ctx.lineTo(r * 0.85, -r * 0.85);
         ctx.lineTo(r * 0.85, 0);
         ctx.quadraticCurveTo(r * 0.85, r * 0.9, 0, r * 1.15);
         ctx.quadraticCurveTo(-r * 0.85, r * 0.9, -r * 0.85, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
+        ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (f === "Elven Dominion") {
-        // Diamond
         ctx.beginPath();
-        ctx.moveTo(0, -r - 0.5);
-        ctx.lineTo(r + 0.5, 0);
-        ctx.lineTo(0, r + 0.5);
-        ctx.lineTo(-r - 0.5, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
+        ctx.moveTo(0, -r - 0.5); ctx.lineTo(r + 0.5, 0);
+        ctx.lineTo(0, r + 0.5); ctx.lineTo(-r - 0.5, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (f === "Sinaian Dwarves") {
-        // Hexagon
         ctx.beginPath();
         for (let i = 0; i < 6; i++) {
           const a = (i * Math.PI) / 3 - Math.PI / 6;
-          const px = Math.cos(a) * r;
-          const py = Math.sin(a) * r;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+          const px = Math.cos(a) * r, py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
+        ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (f === "Shurish Dwarves") {
-        // Triangle Peak
         ctx.beginPath();
-        ctx.moveTo(0, -r - 1.5);
-        ctx.lineTo(r + 1.5, r - 0.5);
-        ctx.lineTo(-r - 1.5, r - 0.5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
+        ctx.moveTo(0, -r - 1.5); ctx.lineTo(r + 1.5, r - 0.5); ctx.lineTo(-r - 1.5, r - 0.5);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (f === "Orc Kingdom") {
-        // Rounded Square
         const s = r * 1.6;
-        ctx.beginPath();
-        ctx.roundRect(-s / 2, -s / 2, s, s, 3);
-        ctx.fill();
-        ctx.stroke();
-
+        ctx.beginPath(); ctx.roundRect(-s / 2, -s / 2, s, s, 3);
+        ctx.fill(); ctx.stroke();
       } else if (f === "Islands") {
-        // Double-Ring Circle
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, r * 0.4, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(15,20,25,0.85)";
-        ctx.fill();
-
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.4, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(15,20,25,0.85)"; ctx.fill();
       } else if (f === "Waterways") {
-        // Double Wave Icon
         ctx.strokeStyle = isSel ? "#ffffff" : color;
         ctx.lineWidth = isSel ? 2.8 : 2.2;
         ctx.lineCap = "round";
@@ -1632,15 +1102,10 @@
           ctx.quadraticCurveTo(r / 2, dy + 3.5, r - 0.5, dy);
           ctx.stroke();
         }
-
       } else {
-        // Default Circle
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
       }
-
       ctx.restore();
     }
 
@@ -1651,21 +1116,17 @@
 
       const img = images[activeLayer];
       if (!img) return;
-
       ctx.drawImage(img, cam.x, cam.y, img.width * cam.scale, img.height * cam.scale);
 
       const locById = Object.fromEntries(locations.map(l => [l.id, l]));
 
-      // In Travel mode, subtly show faint road network lines so players see valid connections
       if (travelMode) {
         ctx.save();
         ctx.lineWidth = 1.5;
         for (const r of ROADS) {
-          const a = locById[r.from];
-          const b = locById[r.to];
+          const a = locById[r.from], b = locById[r.to];
           if (!a || !b) continue;
-          const p1 = percentToScreen(a.x, a.y);
-          const p2 = percentToScreen(b.x, b.y);
+          const p1 = percentToScreen(a.x, a.y), p2 = percentToScreen(b.x, b.y);
           if (!p1 || !p2) continue;
           ctx.beginPath();
           ctx.setLineDash(r.mode === "sea" ? [4, 5] : []);
@@ -1675,7 +1136,6 @@
         ctx.restore();
       }
 
-      // Draw active Dijkstra route chain following any traced waypoints
       if (activeRoute && activeRoute.pathIds.length >= 2) {
         ctx.save();
         for (let i = 0; i < activeRoute.edges.length; i++) {
@@ -1683,10 +1143,8 @@
           const b = locById[activeRoute.pathIds[i + 1]];
           const edge = activeRoute.edges[i];
           if (!a || !b) continue;
-          const p1 = percentToScreen(a.x, a.y);
-          const p2 = percentToScreen(b.x, b.y);
+          const p1 = percentToScreen(a.x, a.y), p2 = percentToScreen(b.x, b.y);
           if (!p1 || !p2) continue;
-
           ctx.beginPath();
           ctx.setLineDash(edge.mode === "sea" ? [6, 6] : [10, 5]);
           ctx.lineWidth = 3.5;
@@ -1697,7 +1155,6 @@
         ctx.restore();
       }
 
-      // Draw live Trace Road line while clicking waypoints
       if (traceMode && tracePoints.length) {
         ctx.save();
         ctx.strokeStyle = "#5eead4";
@@ -1706,17 +1163,14 @@
         tracePoints.forEach(([wx, wy], i) => {
           const wp = percentToScreen(wx, wy);
           if (!wp) return;
-          if (i === 0) ctx.moveTo(wp.x, wp.y);
-          else ctx.lineTo(wp.x, wp.y);
+          if (i === 0) ctx.moveTo(wp.x, wp.y); else ctx.lineTo(wp.x, wp.y);
         });
         ctx.stroke();
         for (const [wx, wy] of tracePoints) {
           const wp = percentToScreen(wx, wy);
           if (!wp) continue;
-          ctx.beginPath();
-          ctx.arc(wp.x, wp.y, 4.5, 0, Math.PI * 2);
-          ctx.fillStyle = "#5eead4";
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(wp.x, wp.y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#5eead4"; ctx.fill();
         }
         ctx.restore();
       }
@@ -1738,8 +1192,7 @@
         if (showLabels || isSel) {
           ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
           ctx.textBaseline = "middle";
-          const tx = pt.x + r + 8;
-          const ty = pt.y;
+          const tx = pt.x + r + 8, ty = pt.y;
           const tw = ctx.measureText(loc.name).width;
           ctx.fillStyle = "rgba(15,20,25,0.82)";
           ctx.fillRect(tx - 4, ty - 9, tw + 8, 18);
@@ -1751,16 +1204,12 @@
 
     function findPinAt(sx, sy) {
       const filtered = getFiltered();
-      let closest = null;
-      let bestDist = 30; // forgiving mobile tap radius
+      let closest = null, bestDist = 30;
       for (const loc of filtered) {
         const pt = percentToScreen(loc.x, loc.y);
         if (!pt) continue;
         const d = Math.hypot(pt.x - sx, pt.y - sy);
-        if (d <= bestDist) {
-          bestDist = d;
-          closest = loc;
-        }
+        if (d <= bestDist) { bestDist = d; closest = loc; }
       }
       return closest;
     }
@@ -1775,13 +1224,8 @@
       draw();
     }
 
-    // Pointer / touch pan, pinch zoom, pin drag
-    let isPanning = false;
-    let moved = false;
-    let downPos = { x: 0, y: 0 };
-    let panStart = { x: 0, y: 0 };
-    let pointers = new Map();
-    let lastPinchDist = null;
+    let isPanning = false, moved = false, downPos = { x: 0, y: 0 }, panStart = { x: 0, y: 0 };
+    let pointers = new Map(), lastPinchDist = null;
 
     canvas.addEventListener("pointerdown", e => {
       canvas.setPointerCapture(e.pointerId);
@@ -1790,13 +1234,11 @@
       downPos = { x: e.clientX, y: e.clientY };
 
       if (pointers.size === 2) {
-        isPanning = false;
-        draggingPin = null;
+        isPanning = false; draggingPin = null;
         const pts = [...pointers.values()];
         lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         return;
       }
-
       if (adjustMode) {
         const hit = findPinAt(e.clientX, e.clientY);
         if (hit) { draggingPin = hit; return; }
@@ -1812,13 +1254,11 @@
       if (pointers.size === 2) {
         const pts = [...pointers.values()];
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        const midX = (pts[0].x + pts[1].x) / 2;
-        const midY = (pts[0].y + pts[1].y) / 2;
+        const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
         if (lastPinchDist && dist > 0) zoomAt(midX, midY, dist / lastPinchDist);
         lastPinchDist = dist;
         return;
       }
-
       if (draggingPin) {
         if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 4) moved = true;
         const pct = screenToPercent(e.clientX, e.clientY);
@@ -1829,14 +1269,9 @@
         }
         return;
       }
-
       if (isPanning) {
         if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) moved = true;
-        if (moved) {
-          cam.x = e.clientX - panStart.x;
-          cam.y = e.clientY - panStart.y;
-          draw();
-        }
+        if (moved) { cam.x = e.clientX - panStart.x; cam.y = e.clientY - panStart.y; draw(); }
       }
     });
 
@@ -1889,7 +1324,6 @@
       zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 0.89);
     }, { passive: false });
 
-    // UI wiring
     document.getElementById("zoomIn").onclick = () => zoomAt(viewW / 2, viewH / 2, 1.25);
     document.getElementById("zoomOut").onclick = () => zoomAt(viewW / 2, viewH / 2, 0.8);
     document.getElementById("zoomReset").onclick = fitToScreen;
@@ -1931,7 +1365,6 @@
       draw();
     };
 
-    // Trace Road controls
     document.getElementById("btnTrace").onclick = e => {
       traceMode = !traceMode;
       e.target.classList.toggle("active", traceMode);
@@ -1960,10 +1393,7 @@
       setTimeout(() => { document.getElementById("traceCopy").textContent = "Copy"; }, 1200);
     };
 
-    document.getElementById("searchInput").oninput = e => {
-      searchQuery = e.target.value;
-      draw();
-    };
+    document.getElementById("searchInput").oninput = e => { searchQuery = e.target.value; draw(); };
     document.querySelectorAll(".chip").forEach(chip => {
       chip.onclick = () => {
         document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
@@ -1973,7 +1403,6 @@
       };
     });
 
-    // Local fallback image uploaders
     function bindLocalFile(inputId, layer) {
       document.getElementById(inputId).addEventListener("change", e => {
         const file = e.target.files?.[0];
@@ -2000,32 +1429,23 @@
     document.getElementById("dismissMissing").onclick = () =>
       document.getElementById("missingOverlay").classList.remove("show");
 
-    // Sessions modal (live from Google Sheets CSV)
     let SESSION_LOG = [];
     let sessionsNewestFirst = true;
 
     function parseCSV(text) {
       const rows = [];
-      let row = [];
-      let cell = "";
-      let inQuotes = false;
+      let row = [], cell = "", inQuotes = false;
       for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-        if (ch === '"' && inQuotes && next === '"') {
-          cell += '"'; i++;
-        } else if (ch === '"') {
-          inQuotes = !inQuotes;
-        } else if (ch === "," && !inQuotes) {
-          row.push(cell.trim()); cell = "";
-        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQuotes = !inQuotes;
+        else if (ch === "," && !inQuotes) { row.push(cell.trim()); cell = ""; }
+        else if ((ch === "\n" || ch === "\r") && !inQuotes) {
           if (ch === "\r" && next === "\n") i++;
           row.push(cell.trim());
           if (row.some(c => c !== "")) rows.push(row);
           row = []; cell = "";
-        } else {
-          cell += ch;
-        }
+        } else cell += ch;
       }
       if (cell || row.length) {
         row.push(cell.trim());
@@ -2036,10 +1456,8 @@
 
     function escapeHTML(str) {
       return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     function renderSessions() {
@@ -2069,11 +1487,7 @@
         if (!res.ok) throw new Error("Failed to fetch sheet");
         const csvText = await res.text();
         const rows = parseCSV(csvText);
-        if (rows.length <= 1) {
-          SESSION_LOG = [];
-          renderSessions();
-          return;
-        }
+        if (rows.length <= 1) { SESSION_LOG = []; renderSessions(); return; }
         const headers = rows[0].map(h => h.toLowerCase().trim());
         const findCol = (names, fallbackIdx) => {
           const idx = headers.findIndex(h => names.includes(h));
@@ -2084,13 +1498,9 @@
         const iDate = findCol(["date", "played", "date played"], 2);
         const iBook = findCol(["book", "arc", "book / arc", "chapter"], 3);
         const iSummary = findCol(["summary", "synopsis", "recap", "notes", "description"], 4);
-
         SESSION_LOG = rows.slice(1).map(r => ({
-          num: r[iNum] || "",
-          title: r[iTitle] || "Untitled Session",
-          date: r[iDate] || "",
-          book: r[iBook] || "",
-          summary: r[iSummary] || ""
+          num: r[iNum] || "", title: r[iTitle] || "Untitled Session",
+          date: r[iDate] || "", book: r[iBook] || "", summary: r[iSummary] || ""
         }));
         renderSessions();
       } catch (err) {
@@ -2111,14 +1521,12 @@
       renderSessions();
     };
 
-    // History modal
     document.getElementById("timelineList").innerHTML = WORLD_HISTORY.map(h =>
       `<div class="timeline-item"><strong>${h.title}</strong><span>${h.time}</span><p>${h.desc}</p></div>`
     ).join("");
     document.getElementById("btnTimeline").onclick = () => document.getElementById("historyModal").classList.add("open");
     document.getElementById("historyClose").onclick = () => document.getElementById("historyModal").classList.remove("open");
 
-    // Export pins modal
     document.getElementById("btnExportPins").onclick = () => {
       document.getElementById("exportTextarea").value = JSON.stringify(locations, null, 2);
       document.getElementById("exportModal").classList.add("open");
@@ -2132,12 +1540,10 @@
       setTimeout(() => { document.getElementById("copyExportBtn").textContent = "Copy JSON"; }, 1500);
     };
 
-    // Travel calculator wiring (Dijkstra)
     const travelFromSel = document.getElementById("travelFrom");
     const travelToSel = document.getElementById("travelTo");
     const travelResult = document.getElementById("travelResult");
 
-    // Populate dropdowns only with locations that are connected to the road/sea network
     const connectedIds = new Set();
     ROADS.forEach(r => { connectedIds.add(r.from); connectedIds.add(r.to); });
     const routeLocs = locations
@@ -2238,7 +1644,6 @@
       updateTravelUI();
     };
 
-    // Init
     window.addEventListener("resize", resize);
     resize();
     loadConfiguredImage("political", MAP_CONFIG.political);
