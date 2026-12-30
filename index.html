@@ -1262,6 +1262,146 @@
       };
     }
 
+    function drawPinShape(x, y, r, loc, color, isSel) {
+      const t = (loc.type || "").toLowerCase();
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Dark backing halo for contrast on both maps
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 4, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(15,20,25,0.82)";
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.strokeStyle = isSel ? "#ffffff" : "rgba(255,255,255,0.55)";
+      ctx.lineWidth = isSel ? 2.5 : 1.2;
+
+      if (t.includes("capital")) {
+        // 5-Point Star
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = (i % 2 === 0) ? r + 2.5 : (r + 2.5) * 0.45;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+      } else if (t.includes("waterway") || t.includes("river") || t.includes("sea") || t.includes("lake") || t === "port") {
+        // Double Wave Icon
+        ctx.strokeStyle = isSel ? "#ffffff" : color;
+        ctx.lineWidth = isSel ? 2.8 : 2.2;
+        ctx.lineCap = "round";
+        for (const dy of [-2.8, 2.8]) {
+          ctx.beginPath();
+          ctx.moveTo(-r + 0.5, dy);
+          ctx.quadraticCurveTo(-r / 2, dy - 3.5, 0, dy);
+          ctx.quadraticCurveTo(r / 2, dy + 3.5, r - 0.5, dy);
+          ctx.stroke();
+        }
+
+      } else if (t.includes("mountain") || t.includes("volcano")) {
+        // Triangle Peak
+        ctx.beginPath();
+        ctx.moveTo(0, -r - 1.5);
+        ctx.lineTo(r + 1.5, r - 0.5);
+        ctx.lineTo(-r - 1.5, r - 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        if (t.includes("volcano")) {
+          ctx.beginPath();
+          ctx.arc(0, -r + 0.5, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#ff7b3a";
+          ctx.fill();
+        }
+
+      } else if (t.includes("city")) {
+        // Shield / Crest
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.85, -r * 0.85);
+        ctx.lineTo(r * 0.85, -r * 0.85);
+        ctx.lineTo(r * 0.85, 0);
+        ctx.quadraticCurveTo(r * 0.85, r * 0.9, 0, r * 1.15);
+        ctx.quadraticCurveTo(-r * 0.85, r * 0.9, -r * 0.85, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+      } else if (t.includes("stronghold") || t.includes("mining") || t.includes("settlement")) {
+        // Hexagon
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+      } else if (t.includes("town")) {
+        // Rounded Square
+        const s = r * 1.6;
+        ctx.beginPath();
+        ctx.roundRect(-s / 2, -s / 2, s, s, 3);
+        ctx.fill();
+        ctx.stroke();
+
+      } else if (t.includes("pass")) {
+        // Pass Chevrons (><)
+        ctx.strokeStyle = isSel ? "#ffffff" : color;
+        ctx.lineWidth = isSel ? 2.8 : 2.2;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.7, -r * 0.65);
+        ctx.lineTo(-r * 0.15, 0);
+        ctx.lineTo(-r * 0.7, r * 0.65);
+        ctx.moveTo(r * 0.7, -r * 0.65);
+        ctx.lineTo(r * 0.15, 0);
+        ctx.lineTo(r * 0.7, r * 0.65);
+        ctx.stroke();
+
+      } else if (t.includes("forest") || t.includes("valley") || t.includes("region") || t.includes("desert")) {
+        // Diamond
+        ctx.beginPath();
+        ctx.moveTo(0, -r - 0.5);
+        ctx.lineTo(r + 0.5, 0);
+        ctx.lineTo(0, r + 0.5);
+        ctx.lineTo(-r - 0.5, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+      } else if (t.includes("island")) {
+        // Double-Ring Circle
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.4, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(15,20,25,0.85)";
+        ctx.fill();
+
+      } else {
+        // Default Circle
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
     function draw() {
       ctx.clearRect(0, 0, viewW, viewH);
       ctx.fillStyle = "#0f1419";
@@ -1278,27 +1418,14 @@
         if (!pt) continue;
         const isSel = loc.id === selectedId;
         const r = isSel ? 11 : 8.5;
+        const color = FACTION_COLORS[loc.faction] || "#e0b35a";
 
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, r + 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(15,20,25,0.85)";
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = FACTION_COLORS[loc.faction] || "#e0b35a";
-        ctx.fill();
-
-        if (isSel || loc.id === "tyre") {
-          ctx.lineWidth = isSel ? 2.5 : 1.5;
-          ctx.strokeStyle = isSel ? "#fff" : "#e8f6ff";
-          ctx.stroke();
-        }
+        drawPinShape(pt.x, pt.y, r, loc, color, isSel);
 
         if (showLabels || isSel) {
           ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
           ctx.textBaseline = "middle";
-          const tx = pt.x + r + 6;
+          const tx = pt.x + r + 8;
           const ty = pt.y;
           const tw = ctx.measureText(loc.name).width;
           ctx.fillStyle = "rgba(15,20,25,0.82)";
