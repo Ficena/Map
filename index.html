@@ -689,6 +689,7 @@
        Strictly enforces all requested adjacency rules:
        - Jericho: only Bochim
        - Babel: only Bochim & Joppa
+       - Joppa: Babel & Bochim
        - Petra: only Elim & Ophir
        - Shur-Tor: only Ashdod
        - Ashdod: only Shur-Tor & Smyrna
@@ -733,9 +734,13 @@
         points: [[39.7,40.9],[40.4,30.2]]
       },
 
-      // North
-      { from: "babel", to: "joppa", miles: 75, mode: "land", points: [] },
+      // North (with traced Babel -> Joppa land road + Joppa -> Bochim)
+      {
+        from: "babel", to: "joppa", miles: 75, mode: "land",
+        points: [[28.5,15.8],[30.8,17.3],[31.9,16.4],[34.5,16.3],[42.2,16.1]]
+      },
       { from: "babel", to: "joppa", miles: 65, mode: "sea", points: [] },
+      { from: "joppa", to: "bochim", miles: 95, mode: "land", points: [] },
       { from: "halfling-community", to: "capernaum", miles: 130, mode: "land", points: [] },
       { from: "halfling-community", to: "mamre-plains", miles: 15, mode: "land", points: [] },
       {
