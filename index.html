@@ -19,6 +19,7 @@
       --radius: 12px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --bottomnav-h: 62px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,7 +34,7 @@
       touch-action: none;
     }
 
-    /* Top Bar */
+    /* Slim Top Bar */
     .topbar {
       position: fixed;
       top: 0; left: 0; right: 0;
@@ -41,9 +42,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       padding: calc(8px + var(--safe-top)) 12px 8px;
-      background: linear-gradient(to bottom, rgba(15,20,25,0.96), rgba(15,20,25,0.82));
+      background: linear-gradient(to bottom, rgba(15,20,25,0.96), rgba(15,20,25,0.85));
       border-bottom: 1px solid var(--border);
     }
     .brand {
@@ -52,7 +53,7 @@
       min-width: 0;
     }
     .brand h1 {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--accent);
       white-space: nowrap;
@@ -77,7 +78,7 @@
       color: var(--muted);
       font-size: 12px;
       font-weight: 600;
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -85,12 +86,7 @@
       background: var(--accent);
       color: #14191e;
     }
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+
     .btn {
       border: 1px solid var(--border);
       background: var(--panel);
@@ -103,16 +99,6 @@
       white-space: nowrap;
     }
     .btn:hover { background: var(--panel-2); }
-    .btn.active {
-      background: var(--accent);
-      color: #14191e;
-      border-color: var(--accent);
-    }
-    .btn.active-teal {
-      background: var(--teal);
-      color: #0f1419;
-      border-color: var(--teal);
-    }
 
     /* Filter strip */
     .filterbar {
@@ -126,7 +112,7 @@
       padding: 6px 12px;
       overflow-x: auto;
       scrollbar-width: none;
-      background: rgba(15,20,25,0.78);
+      background: rgba(15,20,25,0.82);
       border-bottom: 1px solid rgba(46,59,72,0.55);
     }
     .filterbar::-webkit-scrollbar { display: none; }
@@ -177,7 +163,7 @@
     .controls {
       position: fixed;
       right: 12px;
-      bottom: calc(16px + var(--safe-bottom));
+      bottom: calc(var(--bottomnav-h) + 14px + var(--safe-bottom));
       z-index: 20;
       display: flex;
       flex-direction: column;
@@ -199,12 +185,61 @@
     }
     .icon-btn:hover { background: var(--panel-2); }
 
+    /* Fixed Bottom Navigation Bar */
+    .bottomnav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 32;
+      height: calc(var(--bottomnav-h) + var(--safe-bottom));
+      padding: 6px 6px calc(6px + var(--safe-bottom));
+      background: rgba(15,20,25,0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      backdrop-filter: blur(8px);
+    }
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 4px 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-btn .nav-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+    .nav-btn:hover {
+      background: var(--panel-2);
+      color: var(--text);
+    }
+    .nav-btn.active {
+      background: rgba(224,179,90,0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .nav-btn.active-teal {
+      background: rgba(94,234,212,0.16);
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
     /* Floating Tool Panels (Travel & Measure) */
     .tool-panel {
       position: fixed;
       top: calc(98px + var(--safe-top));
       left: 12px;
-      z-index: 32;
+      z-index: 31;
       width: min(345px, calc(100vw - 24px));
       background: rgba(23,30,38,0.96);
       border: 1px solid var(--accent);
@@ -331,9 +366,9 @@
     .drawer {
       position: fixed;
       left: 12px;
-      bottom: calc(12px + var(--safe-bottom));
+      bottom: calc(var(--bottomnav-h) + 12px + var(--safe-bottom));
       width: min(360px, calc(100vw - 24px));
-      max-height: 62dvh;
+      max-height: 55dvh;
       overflow-y: auto;
       z-index: 35;
       background: rgba(23,30,38,0.97);
@@ -341,7 +376,7 @@
       border-radius: var(--radius);
       padding: 14px 16px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.45);
-      transform: translateY(120%);
+      transform: translateY(150%);
       transition: transform 0.2s ease;
     }
     .drawer.open { transform: translateY(0); }
@@ -534,18 +569,18 @@
 
     @media (max-width: 640px) {
       .brand span { display: none; }
-      .btn.hide-sm { display: none; }
       .drawer {
-        left: 0; right: 0; bottom: 0;
+        left: 0; right: 0;
+        bottom: calc(var(--bottomnav-h) + var(--safe-bottom));
         width: 100%;
         border-radius: 16px 16px 0 0;
-        padding-bottom: calc(16px + var(--safe-bottom));
       }
     }
   </style>
 </head>
 <body>
 
+  <!-- Slim Top Bar: Title + Political/Climate Switch -->
   <header class="topbar">
     <div class="brand">
       <h1>Ficena</h1>
@@ -556,16 +591,9 @@
       <button id="btnPolitical" class="active" type="button">Political</button>
       <button id="btnClimate" type="button">Climate</button>
     </div>
-
-    <div class="top-actions">
-      <button id="btnLabels" class="btn" type="button">Labels</button>
-      <button id="btnSessions" class="btn" type="button">Sessions</button>
-      <button id="btnTravel" class="btn" type="button">Travel</button>
-      <button id="btnMeasure" class="btn" type="button">Measure</button>
-      <button id="btnTimeline" class="btn hide-sm" type="button">History</button>
-    </div>
   </header>
 
+  <!-- Scrollable Search & Faction Filter Bar -->
   <nav class="filterbar" id="filterBar">
     <input id="searchInput" class="search-input" type="search" placeholder="Search places..." />
     <button class="chip active" data-faction="All" type="button">All</button>
@@ -586,6 +614,30 @@
     <button id="zoomOut" class="icon-btn" type="button" title="Zoom out">−</button>
     <button id="zoomReset" class="icon-btn" type="button" title="Fit map">⌖</button>
   </div>
+
+  <!-- Fixed Bottom Navigation Bar (All Tools Always Visible on Mobile) -->
+  <nav class="bottomnav" aria-label="Map tools">
+    <button id="btnLabels" class="nav-btn" type="button">
+      <span class="nav-icon">🏷️</span>
+      <span>Labels</span>
+    </button>
+    <button id="btnTravel" class="nav-btn" type="button">
+      <span class="nav-icon">🧭</span>
+      <span>Travel</span>
+    </button>
+    <button id="btnMeasure" class="nav-btn" type="button">
+      <span class="nav-icon">📏</span>
+      <span>Measure</span>
+    </button>
+    <button id="btnSessions" class="nav-btn" type="button">
+      <span class="nav-icon">📖</span>
+      <span>Sessions</span>
+    </button>
+    <button id="btnTimeline" class="nav-btn" type="button">
+      <span class="nav-icon">⏳</span>
+      <span>History</span>
+    </button>
+  </nav>
 
   <!-- Road & Sea Travel Panel -->
   <div id="travelPanel" class="tool-panel">
@@ -729,23 +781,7 @@
       march: { label: "Forced March", land: 30, fast: 36, slow: 24, sea: 72 }
     };
 
-    /* =====================================================================
-       ROADS & SEA ROUTES (used by Dijkstra's shortest-path algorithm)
-       Strictly enforces all requested adjacency rules:
-       - Jericho: only Bochim
-       - Babel: only Bochim & Joppa
-       - Joppa: only Babel
-       - Petra: only Elim & Ophir
-       - Shur-Tor: only Ashdod
-       - Ashdod: only Shur-Tor & Smyrna
-       - Gomorrah: only Sodom
-       - Sodom: only Gomorrah & Lydia
-       - Ophir: only Eden, Petra & Haran
-       - Haran: only Ophir, Smyrna & Sidon
-       - Cana: only Sidon
-       ===================================================================== */
     const ROADS = [
-      // Main Traced Highway Loop (Babel -> Bochim -> Lydia -> Smyrna -> Haran -> Ophir -> Petra -> Elim -> Bochim)
       {
         from: "babel", to: "bochim", miles: 100, mode: "land",
         points: [[28.9,16.2],[30.7,17.3],[32.2,19.3],[33.3,22.6],[34.7,25.4],[36.9,28.1],[40.3,30.3]]
@@ -778,8 +814,6 @@
         from: "elim", to: "bochim", miles: 95, mode: "land",
         points: [[39.7,40.9],[40.4,30.2]]
       },
-
-      // North (only Babel connects to Joppa)
       {
         from: "babel", to: "joppa", miles: 75, mode: "land",
         points: [[28.5,15.8],[30.8,17.3],[31.9,16.4],[34.5,16.3],[42.2,16.1]]
@@ -791,8 +825,6 @@
         from: "bochim", to: "jericho", miles: 60, mode: "land",
         points: [[40.2,31],[42.2,27.7]]
       },
-
-      // South (with traced Smyrna -> Ashdod -> Shur-Tor & Haran -> Sidon highways)
       {
         from: "smyrna", to: "ashdod", miles: 85, mode: "land",
         points: [[52,59.4],[54.7,65.3]]
@@ -805,8 +837,6 @@
         from: "haran", to: "sidon", miles: 135, mode: "land",
         points: [[41.8,62.4],[42.7,67.3],[42.5,70.2],[43.5,73],[45.5,75.2],[46.8,78.5]]
       },
-
-      // East (Orc Kingdom / Wastelands — traced Lydia -> Sodom -> Gomorrah road)
       {
         from: "lydia", to: "sodom", miles: 185, mode: "land",
         points: [[58.4,47.7],[59,46.9],[59.7,44.4],[59,36.4],[60.1,33.6],[62.3,30.7],[64.9,27.7],[67.3,27.1],[71,26.4]]
@@ -815,14 +845,11 @@
         from: "sodom", to: "gomorrah", miles: 130, mode: "land",
         points: [[71.3,30.2],[69.6,33.3],[69.4,37],[71.6,39.5],[75.2,40.6],[77.4,40.9]]
       },
-
-      // Sea Voyages (Ophir <-> Eden, Sidon <-> Cana)
       { from: "ophir", to: "eden", miles: 105, mode: "sea", points: [] },
       { from: "sidon", to: "cana", miles: 45, mode: "sea", points: [] }
     ];
 
     const DEFAULT_LOCATIONS = [
-      // COMMONWEALTH (MRC)
       { "id": "babel", "name": "Babel", "faction": "Commonwealth", "type": "Capital", "x": 27.2, "y": 13.1, "desc": "Capital of the Multi-Racial Commonwealth and a bustling democracy of ~100,000 residents on the Bay of Galilee. Built around the ancient Tower of Babel, it houses diplomatic quarters and the MRC Congress." },
       { "id": "tyre", "name": "Tyre", "faction": "Commonwealth", "type": "Aquatic City", "x": 23.8, "y": 17.9, "desc": "The only known active underwater city on Ficena, nestled inside the Bay of Galilee and home to roughly 20,000 Merfolk and Koa-Toa who trade pearls, salvage, and coastal goods with the surface." },
       { "id": "joppa", "name": "Joppa", "faction": "Commonwealth", "type": "Port Town", "x": 42.3, "y": 15.8, "desc": "A weathered fishing and shipping port on the Erythrean Sea, famed for Ficena's boldest sailors, bustling fish markets, and tales of shipwrecks along the northern horizon." },
@@ -834,7 +861,6 @@
       { "id": "sinai-forest", "name": "Sinai Forest", "faction": "Commonwealth", "type": "Forest", "x": 17.7, "y": 20.5, "desc": "An unmarked, dangerous gray-zone woodland separating Capernaum from the Commonwealth heartland, rumored to shelter outlaws, centaurs, and exiled creatures." },
       { "id": "halfling-community", "name": "Halfling Community (Oak of Mamre)", "faction": "Commonwealth", "type": "Settlement", "x": 27.2, "y": 25.6, "desc": "A quiet, devout halfling community at the heart of the Mamre Plains who tend the ancient Oak of Mamre—the last known place on Ficena where fairies still live openly on the surface." },
 
-      // THE EMPIRE
       { "id": "smyrna", "name": "Smyrna", "faction": "The Empire", "type": "Capital", "x": 52.1, "y": 56.8, "desc": "Monarchical capital of The Empire (~100,000 population) on the shores of Lake Antioch. Behind its proud stone gates and Grand Jousting Stadium lies fierce human-first sentiment." },
       { "id": "bochim", "name": "Bochim", "faction": "The Empire", "type": "Town", "x": 40.1, "y": 31.9, "desc": "A walled border town at the main entryway into the Jordan Valley, positioned along the northern edge of the Axial Forest and home to timber yards, farms, and the Church of the Nexus." },
       { "id": "elim", "name": "Elim", "faction": "The Empire", "type": "Mining Base", "x": 39.4, "y": 43.2, "desc": "A rough, high-altitude mining camp dug into the Zion Mountains, supplying Imperial blacksmiths with iron ore and heavy timber braces braced against the mountain fog." },
@@ -845,7 +871,6 @@
       { "id": "golden-gap", "name": "The Golden Gap", "faction": "The Empire", "type": "Pass", "x": 48.8, "y": 35.3, "desc": "The broad strategic corridor running between the Jordan Hills and Mount Golgotha, serving as the main artery linking central Ficena to the eastern frontier." },
       { "id": "valley-of-elah", "name": "Valley of Elah", "faction": "The Empire", "type": "Valley", "x": 47, "y": 45, "desc": "Also called the Elah Forest; a lush central valley once scarred by the first battles of the Fracturing, now supporting Imperial farms, wildlife, and hidden bandit camps." },
 
-      // ELVEN DOMINION
       { "id": "ophir", "name": "Ophir", "faction": "Elven Dominion", "type": "Major City", "x": 32.9, "y": 64.9, "desc": "A graceful elven trade hub on the southwestern coast controlling the Port of Ophir and serving as the mainland's launch point for Eden." },
       { "id": "sidon", "name": "Sidon", "faction": "Elven Dominion", "type": "Port City", "x": 47.5, "y": 79.6, "desc": "An elven coastal port on the southern sea, supplying ships, scholars, and rare cargo making the crossing to the volcanic island of Cana." },
       { "id": "ashdod", "name": "Ashdod", "faction": "Elven Dominion", "type": "City", "x": 55.3, "y": 68.1, "desc": "A busy lakeside city along the southern edge of Lake Antioch, linking the Elven Dominion's forests eastward toward the Judean Desert and Shur-Tor." },
@@ -853,27 +878,22 @@
       { "id": "judean-desert", "name": "Judean Desert", "faction": "Elven Dominion", "type": "Desert", "x": 59.2, "y": 78.7, "desc": "A sun-bleached, arid expanse stretching across Ficena's southern interior between the Lowland Forest and the icy foothills of the Shur Mountains." },
       { "id": "lowland-forest", "name": "The Lowland Forest", "faction": "Elven Dominion", "type": "Forest", "x": 46, "y": 70.4, "desc": "A lush, rain-soaked woodland irrigated by the Sea of Galilee and Zered River, carpeted in thick mud, towering roots, and damp coastal mist." },
 
-      // SINAIAN DWARVES
       { "id": "petra", "name": "Petra", "faction": "Sinaian Dwarves", "type": "Capital", "x": 22, "y": 42.1, "desc": "The formidable dwarven capital carved straight into the cliffs of the Sinai Mountains, allied with humans since the Dwarven Division." },
       { "id": "sinai-mountains", "name": "Sinai Mountains", "faction": "Sinaian Dwarves", "type": "Mountains", "x": 17.1, "y": 37.4, "desc": "Jagged western peaks controlled by the Sinaian Dwarves, rich in stone quarries, deep mine shafts, and winding foothill passes." },
 
-      // SHURISH DWARVES
       { "id": "shur-tor", "name": "Shur-Tor", "faction": "Shurish Dwarves", "type": "Capital", "x": 81.2, "y": 82.1, "desc": "The secluded stronghold of the Shurish Dwarves, hidden beneath snow-capped peaks inside iridescent ice caves warmed by rare volcanic vents." },
       { "id": "shur-mountains", "name": "Shur Mountains", "faction": "Shurish Dwarves", "type": "Mountains", "x": 79.1, "y": 90, "desc": "A towering wall of jagged, ice-locked peaks piercing Ficena's coldest skies, carved by massive blue glaciers that feed the Tigris and Euphrates rivers." },
 
-      // ORC KINGDOM
       { "id": "sodom", "name": "Sodom", "faction": "Orc Kingdom", "type": "Stronghold", "x": 71.9, "y": 25.5, "desc": "A brutal, sprawling orcish stronghold built beside The Ebony Pass—the violent heart of the Wastelands where strength alone dictates law." },
       { "id": "gomorrah", "name": "Gomorrah", "faction": "Orc Kingdom", "type": "Coastal Town", "x": 76.4, "y": 42.9, "desc": "A gritty eastern port town on the ash-stained coast of The Wastelands, known for rough docks, smuggling runs, and sheltering displaced tieflings." },
       { "id": "golgotha", "name": "Mount Golgotha", "faction": "Orc Kingdom", "type": "Volcano", "x": 66, "y": 22.5, "desc": "A massive, dormant volcano towering over northern Ficena whose catastrophic eruption 900 years ago buried the eastern plains in ash and reshaped the continent." },
       { "id": "wastelands", "name": "The Wastelands", "faction": "Orc Kingdom", "type": "Region", "x": 67.5, "y": 59.6, "desc": "One of Ficena's largest and most desolate territories—an ash-choked expanse littered with abandoned towns, orcish camps, and roads connecting Gomorrah to Sodom." },
       { "id": "ebony-pass", "name": "The Ebony Pass", "faction": "Orc Kingdom", "type": "Pass", "x": 64.5, "y": 27.7, "desc": "A narrow, fortified gap cutting between the Ararat Mountains and Mount Golgotha, acting as the primary chokepoint in and out of the Wastelands." },
 
-      // ISLANDS
       { "id": "eden", "name": "Eden", "faction": "Islands", "type": "Island", "x": 16.3, "y": 73.7, "desc": "A shrouded, fiercely guarded island off the southwestern coast reachable only through the Port of Ophir—almost nothing is known of what lies beyond its mist, as no outsider has ever been allowed to set foot on its shores." },
       { "id": "cana", "name": "Cana", "faction": "Islands", "type": "Island", "x": 42.6, "y": 80.9, "desc": "A distant, secretive island out across the southern sea. Little is known about what happens behind its horizon, and ships out of Sidon are the only vessels permitted near its waters." },
       { "id": "tanniyn", "name": "Isle of Tanniyn", "faction": "Islands", "type": "Island", "x": 6.5, "y": 30.8, "desc": "A steep, jagged mountain island rising out of the western waters. It is uninhabited, rugged, and entirely empty." },
 
-      // WATERWAYS
       { "id": "erythrean-sea", "name": "Erythrean Sea", "faction": "Waterways", "type": "Sea", "x": 46.2, "y": 7.4, "desc": "The vast northern and western sea bordering Joppa and the Bay of Galilee, stretching out into uncharted, fog-choked waters around the Isle of Tanniyn." },
       { "id": "zered-river", "name": "Zered River", "faction": "Waterways", "type": "River", "x": 41, "y": 58.1, "desc": "A wide central river winding past Smyrna's Zered River Gate and separating the Elven Dominion's northern border from Imperial territory." },
       { "id": "tigris-river", "name": "Tigris River", "faction": "Waterways", "type": "River", "x": 74.6, "y": 73.4, "desc": "A freezing, slush-choked eastern river carved by Shurian glaciers, rushing northward out of the Shur Mountains toward the eastern sea." },
@@ -1040,7 +1060,8 @@
       const img = images[activeLayer];
       if (!img) return;
       const topPad = 96;
-      const availH = Math.max(200, viewH - topPad - 12);
+      const bottomPad = 68;
+      const availH = Math.max(200, viewH - topPad - bottomPad);
       const scaleX = viewW / img.width;
       const scaleY = availH / img.height;
       cam.scale = Math.min(scaleX, scaleY) * 0.96;
@@ -1210,7 +1231,6 @@
         ctx.restore();
       }
 
-      // Draw custom off-road ruler line and segment mileage badges
       if (measureMode && measurePoints.length) {
         ctx.save();
         ctx.strokeStyle = "#5eead4";
@@ -1225,7 +1245,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Segment distance labels
         ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -1246,7 +1265,6 @@
           ctx.fillText(label, mx, my);
         }
 
-        // Waypoint dots
         measurePoints.forEach(([wx, wy], idx) => {
           const wp = percentToScreen(wx, wy);
           if (!wp) return;
@@ -1350,7 +1368,6 @@
     function endPointer(e) {
       if (!moved && pointers.size === 1) {
         if (measureMode) {
-          // Snap cleanly to a pin if clicked near one, otherwise use exact map point
           const hit = findPinAt(e.clientX, e.clientY);
           if (hit) {
             measurePoints.push([hit.x, hit.y]);
@@ -1416,9 +1433,9 @@
       else checkMissingBanner();
     };
 
-    document.getElementById("btnLabels").onclick = e => {
+    document.getElementById("btnLabels").onclick = () => {
       showLabels = !showLabels;
-      e.target.classList.toggle("active", showLabels);
+      document.getElementById("btnLabels").classList.toggle("active", showLabels);
       draw();
     };
 
@@ -1662,7 +1679,6 @@
       const directMiles = Math.round(directDistPct * MILES_PER_PERCENT);
       const preset = SPEED_PRESETS[activePreset] || SPEED_PRESETS.foot;
 
-      // Difficult terrain (forests/mountains/swamp) halves travel speed
       const normDays = totalMiles / preset.land;
       const roughDays = totalMiles / (preset.land * 0.5);
       const fastDays = totalMiles / preset.fast;
@@ -1711,12 +1727,11 @@
       updateTravelUI();
     };
 
-    document.getElementById("btnTravel").onclick = e => {
+    document.getElementById("btnTravel").onclick = () => {
       travelMode = !travelMode;
-      e.target.classList.toggle("active", travelMode);
+      document.getElementById("btnTravel").classList.toggle("active", travelMode);
       document.getElementById("travelPanel").classList.toggle("open", travelMode);
       if (travelMode) {
-        // Close Measure and Info Drawer if open
         measureMode = false;
         document.getElementById("btnMeasure").classList.remove("active-teal");
         document.getElementById("measurePanel").classList.remove("open");
@@ -1729,13 +1744,12 @@
       draw();
     };
 
-    document.getElementById("btnMeasure").onclick = e => {
+    document.getElementById("btnMeasure").onclick = () => {
       measureMode = !measureMode;
-      e.target.classList.toggle("active-teal", measureMode);
+      document.getElementById("btnMeasure").classList.toggle("active-teal", measureMode);
       document.getElementById("measurePanel").classList.toggle("open", measureMode);
       canvas.classList.toggle("measuring", measureMode);
       if (measureMode) {
-        // Close Travel and Info Drawer if open
         travelMode = false;
         activeRoute = null;
         document.getElementById("btnTravel").classList.remove("active");
