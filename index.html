@@ -19,7 +19,7 @@
       --radius: 12px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --bottomnav-h: 62px;
+      --bottomnav-h: 74px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -208,16 +208,16 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
       cursor: pointer;
-      padding: 4px 2px;
-      font-size: 10.5px;
+      padding: 6px 2px;
+      font-size: 11px;
       font-weight: 600;
       transition: background 0.15s ease, color 0.15s ease;
     }
     .nav-btn .nav-icon {
-      width: 19px;
-      height: 19px;
+      width: 30px;
+      height: 30px;
       display: block;
       flex-shrink: 0;
     }
@@ -1088,7 +1088,7 @@
       const img = images[activeLayer];
       if (!img) return;
       const topPad = 96;
-      const bottomPad = 84;
+      const bottomPad = 96;
       const availH = Math.max(200, viewH - topPad - bottomPad);
       const scaleX = viewW / img.width;
       const scaleY = availH / img.height;
