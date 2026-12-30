@@ -203,7 +203,7 @@
       top: calc(98px + var(--safe-top));
       left: 12px;
       z-index: 32;
-      width: min(320px, calc(100vw - 24px));
+      width: min(335px, calc(100vw - 24px));
       background: rgba(23,30,38,0.96);
       border: 1px solid var(--accent);
       border-radius: var(--radius);
@@ -238,10 +238,16 @@
       padding: 8px 10px;
       margin-top: 6px;
       font-size: 12.5px;
-      line-height: 1.5;
+      line-height: 1.48;
       color: #dce4ec;
     }
     .travel-result strong { color: var(--accent); }
+    .travel-route-chain {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
     .travel-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -561,13 +567,13 @@
 
   <div id="travelPanel" class="travel-panel">
     <h3>
-      <span>Distance &amp; Travel</span>
+      <span>Road &amp; Sea Travel</span>
       <button id="travelClear" class="btn" type="button" style="padding:3px 8px;font-size:11px;">Clear</button>
     </h3>
     <select id="travelFrom"><option value="">Start location (or tap pin)</option></select>
     <select id="travelTo"><option value="">Destination (or tap pin)</option></select>
     <div id="travelResult" class="travel-result">
-      Tap two pins on the map—or pick them above—to measure distance and travel days.
+      Tap two connected locations on the map—or pick them above—to find the shortest road/sea route.
     </div>
   </div>
 
@@ -672,6 +678,56 @@
       "Islands": "#6aaed6",
       "Waterways": "#6aaed6"
     };
+
+    /* =====================================================================
+       ROADS & SEA ROUTES (used by Dijkstra's shortest-path algorithm)
+       Edit miles or add new connections anytime using the location "id".
+       mode: "land" (24 mi/day normal) or "sea" (72 mi/day sailing)
+       ===================================================================== */
+    const ROADS = [
+      // Commonwealth (North)
+      { from: "babel", to: "joppa", miles: 75, mode: "land" },
+      { from: "babel", to: "joppa", miles: 65, mode: "sea" },
+      { from: "babel", to: "jericho", miles: 110, mode: "land" },
+      { from: "babel", to: "halfling-community", miles: 70, mode: "land" },
+      { from: "babel", to: "bochim", miles: 100, mode: "land" },
+      { from: "babel", to: "capernaum", miles: 195, mode: "land" },
+      { from: "babel", to: "capernaum", miles: 170, mode: "sea" },
+      { from: "babel", to: "tyre", miles: 20, mode: "sea" },
+      { from: "joppa", to: "jericho", miles: 65, mode: "land" },
+      { from: "halfling-community", to: "capernaum", miles: 130, mode: "land" },
+      { from: "halfling-community", to: "mamre-plains", miles: 15, mode: "land" },
+      { from: "bochim", to: "jericho", miles: 60, mode: "land" },
+
+      // Central Ficena (The Empire)
+      { from: "bochim", to: "lydia", miles: 145, mode: "land" },
+      { from: "lydia", to: "smyrna", miles: 115, mode: "land" },
+      { from: "lydia", to: "elim", miles: 125, mode: "land" },
+      { from: "elim", to: "smyrna", miles: 105, mode: "land" },
+      { from: "elim", to: "bochim", miles: 95, mode: "land" },
+      { from: "elim", to: "petra", miles: 90, mode: "land" },
+      { from: "mamre-plains", to: "petra", miles: 65, mode: "land" },
+
+      // South (Elven Dominion & Dwarves)
+      { from: "smyrna", to: "ashdod", miles: 85, mode: "land" },
+      { from: "smyrna", to: "haran", miles: 90, mode: "land" },
+      { from: "haran", to: "ophir", miles: 65, mode: "land" },
+      { from: "haran", to: "ashdod", miles: 95, mode: "land" },
+      { from: "ashdod", to: "sidon", miles: 105, mode: "land" },
+      { from: "ophir", to: "sidon", miles: 110, mode: "land" },
+      { from: "ophir", to: "port-of-ophir", miles: 5, mode: "land" },
+      { from: "ashdod", to: "shur-tor", miles: 240, mode: "land" },
+
+      // East (Orc Kingdom / Wastelands)
+      { from: "jericho", to: "sodom", miles: 195, mode: "land" },
+      { from: "lydia", to: "sodom", miles: 185, mode: "land" },
+      { from: "sodom", to: "gomorrah", miles: 130, mode: "land" },
+
+      // Sea Voyages
+      { from: "port-of-ophir", to: "eden", miles: 100, mode: "sea" },
+      { from: "sidon", to: "cana", miles: 45, mode: "sea" },
+      { from: "port-of-ophir", to: "sidon", miles: 115, mode: "sea" }
+    ];
 
     const DEFAULT_LOCATIONS = [
 
@@ -1247,11 +1303,80 @@
     let selectedId = null;
     let draggingPin = null;
 
-    // Travel calculator state (calibrated so Babel -> Bochim ≈ 100 miles)
-    const MAP_WIDTH_MILES = 435;
+    // Travel calculator state (Dijkstra road routing)
     let travelMode = false;
     let travelStart = null;
     let travelEnd = null;
+    let activeRoute = null; // { pathIds, edges, totalMiles, landMiles, seaMiles, totalDaysNormal }
+
+    // Dijkstra shortest-path solver (minimizes travel days at normal pace: 24 mi/d land, 72 mi/d sea)
+    function findShortestRoute(startId, endId) {
+      const graph = {};
+      locations.forEach(l => { graph[l.id] = []; });
+      ROADS.forEach(r => {
+        if (!graph[r.from] || !graph[r.to]) return;
+        const speed = r.mode === "sea" ? 72 : 24;
+        const days = r.miles / speed;
+        graph[r.from].push({ to: r.to, miles: r.miles, mode: r.mode, days });
+        graph[r.to].push({ to: r.from, miles: r.miles, mode: r.mode, days });
+      });
+
+      const dist = {};
+      const prev = {};
+      const unvisited = new Set(Object.keys(graph));
+      for (const id of unvisited) dist[id] = Infinity;
+      dist[startId] = 0;
+
+      while (unvisited.size > 0) {
+        let curr = null;
+        let best = Infinity;
+        for (const id of unvisited) {
+          if (dist[id] < best) { best = dist[id]; curr = id; }
+        }
+        if (curr === null || curr === endId || best === Infinity) break;
+        unvisited.delete(curr);
+
+        for (const edge of graph[curr]) {
+          if (!unvisited.has(edge.to)) continue;
+          const alt = dist[curr] + edge.days;
+          if (alt < dist[edge.to]) {
+            dist[edge.to] = alt;
+            prev[edge.to] = { from: curr, edge };
+          }
+        }
+      }
+
+      if (dist[endId] === Infinity) return null;
+
+      const pathIds = [];
+      const edges = [];
+      let curr = endId;
+      while (curr !== undefined) {
+        pathIds.unshift(curr);
+        if (prev[curr]) {
+          edges.unshift(prev[curr].edge);
+          curr = prev[curr].from;
+        } else {
+          break;
+        }
+      }
+
+      let landMiles = 0;
+      let seaMiles = 0;
+      for (const e of edges) {
+        if (e.mode === "sea") seaMiles += e.miles;
+        else landMiles += e.miles;
+      }
+
+      return {
+        pathIds,
+        edges,
+        totalMiles: landMiles + seaMiles,
+        landMiles,
+        seaMiles,
+        totalDaysNormal: dist[endId]
+      };
+    }
 
     // Images
     const images = { political: null, climate: null };
@@ -1478,31 +1603,62 @@
 
       ctx.drawImage(img, cam.x, cam.y, img.width * cam.scale, img.height * cam.scale);
 
-      // Draw travel route line if two points are chosen
-      if (travelStart && travelEnd) {
-        const p1 = percentToScreen(travelStart.x, travelStart.y);
-        const p2 = percentToScreen(travelEnd.x, travelEnd.y);
-        if (p1 && p2) {
-          ctx.save();
+      // In Travel mode, subtly show faint road network lines so players see valid connections
+      if (travelMode) {
+        const locById = Object.fromEntries(locations.map(l => [l.id, l]));
+        ctx.save();
+        ctx.lineWidth = 1.5;
+        for (const r of ROADS) {
+          const a = locById[r.from];
+          const b = locById[r.to];
+          if (!a || !b) continue;
+          const p1 = percentToScreen(a.x, a.y);
+          const p2 = percentToScreen(b.x, b.y);
+          if (!p1 || !p2) continue;
           ctx.beginPath();
-          ctx.setLineDash([8, 6]);
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = "#e0b35a";
+          ctx.setLineDash(r.mode === "sea" ? [4, 5] : []);
+          ctx.strokeStyle = r.mode === "sea" ? "rgba(106,174,214,0.45)" : "rgba(224,179,90,0.32)";
           ctx.moveTo(p1.x, p1.y);
           ctx.lineTo(p2.x, p2.y);
           ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.restore();
         }
+        ctx.restore();
+      }
+
+      // Draw active Dijkstra route chain
+      if (activeRoute && activeRoute.pathIds.length >= 2) {
+        const locById = Object.fromEntries(locations.map(l => [l.id, l]));
+        ctx.save();
+        for (let i = 0; i < activeRoute.edges.length; i++) {
+          const a = locById[activeRoute.pathIds[i]];
+          const b = locById[activeRoute.pathIds[i + 1]];
+          const edge = activeRoute.edges[i];
+          if (!a || !b) continue;
+          const p1 = percentToScreen(a.x, a.y);
+          const p2 = percentToScreen(b.x, b.y);
+          if (!p1 || !p2) continue;
+
+          ctx.beginPath();
+          ctx.setLineDash(edge.mode === "sea" ? [6, 6] : [10, 5]);
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = edge.mode === "sea" ? "#6aaed6" : "#e0b35a";
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.restore();
       }
 
       const filtered = getFiltered();
       for (const loc of filtered) {
         const pt = percentToScreen(loc.x, loc.y);
         if (!pt) continue;
+        const onRoute = activeRoute && activeRoute.pathIds.includes(loc.id);
         const isSel = loc.id === selectedId ||
           (travelStart && loc.id === travelStart.id) ||
-          (travelEnd && loc.id === travelEnd.id);
+          (travelEnd && loc.id === travelEnd.id) ||
+          onRoute;
         const r = isSel ? 11 : 8.5;
         const color = FACTION_COLORS[loc.faction] || "#e0b35a";
 
@@ -1861,54 +2017,76 @@
       setTimeout(() => { document.getElementById("copyExportBtn").textContent = "Copy JSON"; }, 1500);
     };
 
-    // Travel calculator wiring
+    // Travel calculator wiring (Dijkstra)
     const travelFromSel = document.getElementById("travelFrom");
     const travelToSel = document.getElementById("travelTo");
     const travelResult = document.getElementById("travelResult");
 
-    const sortedLocs = [...locations].sort((a, b) => a.name.localeCompare(b.name));
-    for (const loc of sortedLocs) {
+    // Populate dropdowns only with locations that are connected to the road/sea network
+    const connectedIds = new Set();
+    ROADS.forEach(r => { connectedIds.add(r.from); connectedIds.add(r.to); });
+    const routeLocs = locations
+      .filter(l => connectedIds.has(l.id))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    for (const loc of routeLocs) {
       travelFromSel.add(new Option(loc.name, loc.id));
       travelToSel.add(new Option(loc.name, loc.id));
     }
 
-    function formatDays(miles, perDay) {
-      const d = miles / perDay;
-      return d < 1 ? `${Math.round(d * 8)} hrs` : `${(Math.round(d * 2) / 2)} d`;
+    function formatDaysValue(d) {
+      return d < 1 ? `${Math.max(1, Math.round(d * 8))} hrs` : `${(Math.round(d * 2) / 2)} d`;
     }
 
     function updateTravelUI() {
       travelFromSel.value = travelStart ? travelStart.id : "";
       travelToSel.value = travelEnd ? travelEnd.id : "";
+      activeRoute = null;
 
       if (!travelStart || !travelEnd) {
         travelResult.innerHTML = travelStart
           ? `Start: <strong>${travelStart.name}</strong><br/>Now tap or select a destination.`
-          : `Tap two pins on the map—or pick them above—to measure distance and travel days.`;
+          : `Tap two connected locations on the map—or pick them above—to find the shortest road/sea route.`;
         draw();
         return;
       }
 
-      const img = images[activeLayer] || { width: 1000, height: 750 };
-      const aspect = img.height / img.width;
-      const dx = travelEnd.x - travelStart.x;
-      const dy = (travelEnd.y - travelStart.y) * aspect;
-      const distPct = Math.hypot(dx, dy);
-      const miles = Math.round((distPct / 100) * MAP_WIDTH_MILES);
+      const route = findShortestRoute(travelStart.id, travelEnd.id);
+      if (!route) {
+        travelResult.innerHTML = `No connected road or sea route found between <strong>${travelStart.name}</strong> and <strong>${travelEnd.name}</strong>.`;
+        draw();
+        return;
+      }
+
+      activeRoute = route;
+      const locById = Object.fromEntries(locations.map(l => [l.id, l]));
+      const names = route.pathIds.map(id => locById[id]?.name || id).join(" → ");
+      const fastDays = route.landMiles / 30 + route.seaMiles / 72;
+      const normDays = route.totalDaysNormal;
+      const slowDays = route.landMiles / 18 + route.seaMiles / 72;
+
+      const splitInfo = (route.landMiles > 0 && route.seaMiles > 0)
+        ? ` (${route.landMiles} mi land · ${route.seaMiles} mi sea)`
+        : (route.seaMiles > 0 ? ` (sea voyage · ~72 mi/day)` : "");
 
       travelResult.innerHTML = `
         <strong>${travelStart.name}</strong> → <strong>${travelEnd.name}</strong><br/>
-        Approx. distance: <strong>${miles.toLocaleString()} miles</strong>
+        Total: <strong>${route.totalMiles.toLocaleString()} miles</strong>${splitInfo}
+        <div class="travel-route-chain">${names}</div>
         <div class="travel-grid">
-          <div class="travel-stat"><span>Fast (30/d)</span><b>${formatDays(miles, 30)}</b></div>
-          <div class="travel-stat"><span>Normal (24/d)</span><b>${formatDays(miles, 24)}</b></div>
-          <div class="travel-stat"><span>Slow (18/d)</span><b>${formatDays(miles, 18)}</b></div>
+          <div class="travel-stat"><span>Fast (30/d)</span><b>${formatDaysValue(fastDays)}</b></div>
+          <div class="travel-stat"><span>Normal (24/d)</span><b>${formatDaysValue(normDays)}</b></div>
+          <div class="travel-stat"><span>Slow (18/d)</span><b>${formatDaysValue(slowDays)}</b></div>
         </div>
       `;
       draw();
     }
 
     function selectTravelPin(loc) {
+      if (!connectedIds.has(loc.id)) {
+        travelResult.innerHTML = `<strong>${loc.name}</strong> isn't on the road network yet. Add a link for <code>${loc.id}</code> inside <code>ROADS</code>!`;
+        return;
+      }
       if (!travelStart || (travelStart && travelEnd)) {
         travelStart = loc;
         travelEnd = null;
@@ -1925,12 +2103,15 @@
       if (travelMode) {
         selectedId = null;
         document.getElementById("infoDrawer").classList.remove("open");
+      } else {
+        activeRoute = null;
       }
       draw();
     };
     document.getElementById("travelClear").onclick = () => {
       travelStart = null;
       travelEnd = null;
+      activeRoute = null;
       updateTravelUI();
     };
     travelFromSel.onchange = () => {
