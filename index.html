@@ -529,6 +529,9 @@
       { id: "mamre-plains", name: "Mamre Plains", faction: "Commonwealth", type: "Settlement", x: 31.5, y: 26.0, desc: "Home to a halfling community near the Oak of Mamre and neighboring fairies." },
       { id: "capernaum", name: "Capernaum", faction: "Commonwealth", type: "Town", x: 28.0, y: 13.5, desc: "An independent Dragonborn town in northern Ficena." },
       { id: "jordan-valley", name: "Jordan Valley", faction: "Commonwealth", type: "Region", x: 39.5, y: 23.0, desc: "A sheltered valley where many magical creatures took refuge after The Turning." },
+      { id: "gilead-pass", name: "Gilead Pass", faction: "Commonwealth", type: "Pass", x: 31.5, y: 21.0, desc: "A vital strategic pass between the Jordan Hills and the Bay of Galilee controlling access to Babel." },
+      { id: "sinai-forest", name: "Sinai Forest", faction: "Commonwealth", type: "Forest", x: 18.0, y: 19.0, desc: "An unmarked, dangerous gray-zone forest separating Capernaum from the rest of the Commonwealth, home to centaurs, outlaws, and exiled creatures." },
+      { id: "halfling-community", name: "Halfling Community (Oak of Mamre)", faction: "Commonwealth", type: "Settlement", x: 29.0, y: 27.5, desc: "A religious community of halflings in the center of the Mamre Plains who tend the ancient Oak of Mamre—the only place on Ficena where fairies still live naturally on the surface." },
 
       // Central — The Empire
       { id: "smyrna", name: "Smyrna", faction: "The Empire", type: "Capital", x: 46.5, y: 45.0, desc: "Monarchical capital of The Empire (~100,000 population) situated on Lake Antioch, ruled by King Jonas Keller." },
@@ -538,13 +541,16 @@
       { id: "axial-forest", name: "Axial Forest", faction: "The Empire", type: "Forest", x: 39.0, y: 43.0, desc: "A dense woodland in central Ficena." },
       { id: "eshkol", name: "Valley of Eshkol", faction: "The Empire", type: "Valley", x: 42.0, y: 56.0, desc: "Also called the Eshkol Forest; a southern valley within Imperial lands." },
       { id: "zion-mountains", name: "Zion Mountains", faction: "The Empire", type: "Mountains", x: 34.0, y: 45.0, desc: "A mountain range separating central Ficena from western Ficena." },
+      { id: "golden-gap", name: "The Golden Gap", faction: "The Empire", type: "Pass", x: 47.0, y: 36.0, desc: "The key corridor between the Jordan Hills and Mount Golgotha linking central and eastern Ficena." },
+      { id: "valley-of-elah", name: "Valley of Elah", faction: "The Empire", type: "Valley", x: 47.0, y: 45.0, desc: "Also called the Elah Forest; a lush central valley supporting nearby towns, rich in wildlife, and dotted with small bandit outposts." },
 
       // South — Elven Dominion
-      { id: "ophir", name: "Ophir", faction: "Elven Dominion", type: "Major City", x: 36.5, y: 74.0, desc: "Controls the Port of Ophir, the primary gateway to the offshore island of Eden. Hosts branches of all three major guilds." },
+      { id: "ophir", name: "Ophir", faction: "Elven Dominion", type: "Major City", x: 36.5, y: 74.0, desc: "Controls the , the primary gateway to the offshore island of Eden. Hosts branches of all three major guilds." },
       { id: "sidon", name: "Sidon", faction: "Elven Dominion", type: "Port City", x: 25.0, y: 69.0, desc: "Elven coastal city providing supplies and sea access to the wizard island of Cana." },
       { id: "ashdod", name: "Ashdod", faction: "Elven Dominion", type: "City", x: 51.0, y: 64.0, desc: "Key Lake Antioch thoroughfare linking the Elven Dominion toward Shur-Tor." },
       { id: "haran", name: "Haran", faction: "Elven Dominion", type: "Town", x: 43.0, y: 68.0, desc: "A southern settlement within the Elven Dominion." },
       { id: "judean-desert", name: "Judean Desert", faction: "Elven Dominion", type: "Desert", x: 44.5, y: 74.5, desc: "An arid stretch spanning the southern interior." },
+      { id: "lowland-forest", name: "The Lowland Forest", faction: "Elven Dominion", type: "Forest", x: 35.0, y: 74.0, desc: "A wet, muddy forest controlled by the Elven Dominion, irrigated by the Sea of Galilee, the Zered River, and moisture sweeping off the Shur Mountains and Judean Desert." },
 
       // West — Sinaian Dwarves
       { id: "petra", name: "Petra", faction: "Sinaian Dwarves", type: "Capital", x: 19.5, y: 48.0, desc: "Dwarven stronghold carved directly into the Sinai Mountains. Houses branches of the Adventurers, Mages, and Thieves Guilds." },
@@ -559,6 +565,7 @@
       { id: "gomorrah", name: "Gomorrah", faction: "Orc Kingdom", type: "Coastal Town", x: 84.0, y: 48.0, desc: "Eastern coastal town in The Wastelands, known as a refuge for Tieflings." },
       { id: "golgotha", name: "Mount Golgotha", faction: "Orc Kingdom", type: "Volcano", x: 78.0, y: 36.0, desc: "The volcano whose eruption 900 years ago covered the eastern plains in ash." },
       { id: "wastelands", name: "The Wastelands", faction: "Orc Kingdom", type: "Region", x: 76.0, y: 52.0, desc: "Ash-covered plains inhabited primarily by the Orc Kingdom since the Golgotha Eruption." },
+      { id: "ebony-pass", name: "The Ebony Pass", faction: "Orc Kingdom", type: "Pass", x: 65.0, y: 26.5, desc: "The main gap between the Ararat Mountains and Mount Golgotha serving as the primary way in and out of the Wastelands." },
 
       // Islands
       { id: "eden", name: "Eden", faction: "Islands", type: "Island", x: 35.0, y: 89.0, desc: "An ethereal offshore island reachable through the Port of Ophir." },
@@ -577,6 +584,8 @@
       { id: "port-of-ophir", name: "Port of Ophir", faction: "Waterways", type: "Port", x: 35.0, y: 67.5, desc: "The fortified coastal harbor controlled by Ophir—the primary gateway for ships sailing across the Sea of Galilee to the island of Eden." },
       { id: "bay-of-galilee", name: "Bay of Galilee", faction: "Waterways", type: "Waterway", x: 24.5, y: 16.5, desc: "A major northern bay feeding out into the Erythrean Sea." },
       { id: "lake-antioch", name: "Lake of Antioch", faction: "Waterways", type: "Waterway", x: 50.0, y: 47.0, desc: "Large central lake bordering The Empire, Elven Dominion, and Orc Kingdom. Contains the sunken ruins of Lumeria." },
+      { id: "lake-jordan", name: "Lake Jordan", faction: "Waterways", type: "Lake", x: 43.0, y: 26.5, desc: "A freshwater lake at the heart of the Valley of Jordan, surrounded by the Jordan Hills and feeding the Jordan River." },
+      { id: "euphrates-river", name: "Euphrates River", faction: "Waterways", type: "River", x: 75.0, y: 69.0, desc: "A glacial river carving down from the snowcaps of the Shur Mountains alongside the Tigris, feeding into the Nile River system." }
     ];
 
   const WORLD_HISTORY = [
