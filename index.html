@@ -1205,10 +1205,10 @@
         const pt = percentToScreen(loc.x, loc.y);
         if (!pt) continue;
         const isSel = loc.id === selectedId;
-        const r = isSel ? 9 : 6.5;
+        const r = isSel ? 11 : 8.5;
 
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, r + 2, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, r + 2.5, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(15,20,25,0.85)";
         ctx.fill();
 
@@ -1239,12 +1239,18 @@
 
     function findPinAt(sx, sy) {
       const filtered = getFiltered();
-      for (let i = filtered.length - 1; i >= 0; i--) {
-        const pt = percentToScreen(filtered[i].x, filtered[i].y);
+      let closest = null;
+      let bestDist = 30; // forgiving mobile tap radius
+      for (const loc of filtered) {
+        const pt = percentToScreen(loc.x, loc.y);
         if (!pt) continue;
-        if (Math.hypot(pt.x - sx, pt.y - sy) <= 18) return filtered[i];
+        const d = Math.hypot(pt.x - sx, pt.y - sy);
+        if (d <= bestDist) {
+          bestDist = d;
+          closest = loc;
+        }
       }
-      return null;
+      return closest;
     }
 
     function openLocation(loc) {
@@ -1260,6 +1266,7 @@
     // Pointer / touch pan, pinch zoom, pin drag
     let isPanning = false;
     let moved = false;
+    let downPos = { x: 0, y: 0 };
     let panStart = { x: 0, y: 0 };
     let pointers = new Map();
     let lastPinchDist = null;
@@ -1268,6 +1275,7 @@
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       moved = false;
+      downPos = { x: e.clientX, y: e.clientY };
 
       if (pointers.size === 2) {
         isPanning = false;
@@ -1300,7 +1308,7 @@
       }
 
       if (draggingPin) {
-        moved = true;
+        if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 4) moved = true;
         const pct = screenToPercent(e.clientX, e.clientY);
         if (pct) {
           draggingPin.x = Math.round(pct.x * 10) / 10;
@@ -1311,10 +1319,12 @@
       }
 
       if (isPanning) {
-        moved = true;
-        cam.x = e.clientX - panStart.x;
-        cam.y = e.clientY - panStart.y;
-        draw();
+        if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) moved = true;
+        if (moved) {
+          cam.x = e.clientX - panStart.x;
+          cam.y = e.clientY - panStart.y;
+          draw();
+        }
       }
     });
 
