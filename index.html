@@ -271,7 +271,7 @@
       color: var(--text);
     }
 
-    /* Adjust mode banner */
+    /* Adjust / Trace mode banners */
     .adjust-banner {
       position: fixed;
       left: 50%;
@@ -286,8 +286,10 @@
       color: var(--accent);
       display: none;
       align-items: center;
-      gap: 10px;
-      max-width: calc(100vw - 120px);
+      gap: 8px;
+      max-width: calc(100vw - 110px);
+      flex-wrap: wrap;
+      justify-content: center;
     }
     .adjust-banner.show { display: flex; }
 
@@ -540,6 +542,7 @@
       <button id="btnTravel" class="btn" type="button">Travel</button>
       <button id="btnTimeline" class="btn hide-sm" type="button">History</button>
       <button id="btnAdjust" class="btn" type="button">Adjust Pins</button>
+      <button id="btnTrace" class="btn" type="button">Trace Road</button>
       <button id="btnExportPins" class="btn" type="button">Save</button>
     </div>
   </header>
@@ -579,6 +582,13 @@
 
   <div id="adjustBanner" class="adjust-banner">
     <span>Drag any pin to move it. Tap <strong>Save</strong> when done.</span>
+  </div>
+
+  <div id="traceBanner" class="adjust-banner">
+    <span>Tap along a road on the map. <strong id="traceCount">0 pts</strong></span>
+    <button id="traceUndo" class="btn" type="button" style="padding:3px 8px;font-size:11px;">Undo</button>
+    <button id="traceCopy" class="btn active" type="button" style="padding:3px 8px;font-size:11px;">Copy</button>
+    <button id="traceClear" class="btn" type="button" style="padding:3px 8px;font-size:11px;">Clear</button>
   </div>
 
   <aside id="infoDrawer" class="drawer" aria-live="polite">
@@ -682,51 +692,53 @@
     /* =====================================================================
        ROADS & SEA ROUTES (used by Dijkstra's shortest-path algorithm)
        Edit miles or add new connections anytime using the location "id".
+       Use the "Trace Road" button on the map to copy a `points: [...]` array
+       so the drawn line hugs your actual map roads!
        mode: "land" (24 mi/day normal) or "sea" (72 mi/day sailing)
        ===================================================================== */
     const ROADS = [
       // Commonwealth (North)
-      { from: "babel", to: "joppa", miles: 75, mode: "land" },
-      { from: "babel", to: "joppa", miles: 65, mode: "sea" },
-      { from: "babel", to: "jericho", miles: 110, mode: "land" },
-      { from: "babel", to: "halfling-community", miles: 70, mode: "land" },
-      { from: "babel", to: "bochim", miles: 100, mode: "land" },
-      { from: "babel", to: "capernaum", miles: 195, mode: "land" },
-      { from: "babel", to: "capernaum", miles: 170, mode: "sea" },
-      { from: "babel", to: "tyre", miles: 20, mode: "sea" },
-      { from: "joppa", to: "jericho", miles: 65, mode: "land" },
-      { from: "halfling-community", to: "capernaum", miles: 130, mode: "land" },
-      { from: "halfling-community", to: "mamre-plains", miles: 15, mode: "land" },
-      { from: "bochim", to: "jericho", miles: 60, mode: "land" },
+      { from: "babel", to: "joppa", miles: 75, mode: "land", points: [] },
+      { from: "babel", to: "joppa", miles: 65, mode: "sea", points: [] },
+      { from: "babel", to: "jericho", miles: 110, mode: "land", points: [] },
+      { from: "babel", to: "halfling-community", miles: 70, mode: "land", points: [] },
+      { from: "babel", to: "bochim", miles: 100, mode: "land", points: [] },
+      { from: "babel", to: "capernaum", miles: 195, mode: "land", points: [] },
+      { from: "babel", to: "capernaum", miles: 170, mode: "sea", points: [] },
+      { from: "babel", to: "tyre", miles: 20, mode: "sea", points: [] },
+      { from: "joppa", to: "jericho", miles: 65, mode: "land", points: [] },
+      { from: "halfling-community", to: "capernaum", miles: 130, mode: "land", points: [] },
+      { from: "halfling-community", to: "mamre-plains", miles: 15, mode: "land", points: [] },
+      { from: "bochim", to: "jericho", miles: 60, mode: "land", points: [] },
 
       // Central Ficena (The Empire)
-      { from: "bochim", to: "lydia", miles: 145, mode: "land" },
-      { from: "lydia", to: "smyrna", miles: 115, mode: "land" },
-      { from: "lydia", to: "elim", miles: 125, mode: "land" },
-      { from: "elim", to: "smyrna", miles: 105, mode: "land" },
-      { from: "elim", to: "bochim", miles: 95, mode: "land" },
-      { from: "elim", to: "petra", miles: 90, mode: "land" },
-      { from: "mamre-plains", to: "petra", miles: 65, mode: "land" },
+      { from: "bochim", to: "lydia", miles: 145, mode: "land", points: [] },
+      { from: "lydia", to: "smyrna", miles: 115, mode: "land", points: [] },
+      { from: "lydia", to: "elim", miles: 125, mode: "land", points: [] },
+      { from: "elim", to: "smyrna", miles: 105, mode: "land", points: [] },
+      { from: "elim", to: "bochim", miles: 95, mode: "land", points: [] },
+      { from: "elim", to: "petra", miles: 90, mode: "land", points: [] },
+      { from: "mamre-plains", to: "petra", miles: 65, mode: "land", points: [] },
 
       // South (Elven Dominion & Dwarves)
-      { from: "smyrna", to: "ashdod", miles: 85, mode: "land" },
-      { from: "smyrna", to: "haran", miles: 90, mode: "land" },
-      { from: "haran", to: "ophir", miles: 65, mode: "land" },
-      { from: "haran", to: "ashdod", miles: 95, mode: "land" },
-      { from: "ashdod", to: "sidon", miles: 105, mode: "land" },
-      { from: "ophir", to: "sidon", miles: 110, mode: "land" },
-      { from: "ophir", to: "port-of-ophir", miles: 5, mode: "land" },
-      { from: "ashdod", to: "shur-tor", miles: 240, mode: "land" },
+      { from: "smyrna", to: "ashdod", miles: 85, mode: "land", points: [] },
+      { from: "smyrna", to: "haran", miles: 90, mode: "land", points: [] },
+      { from: "haran", to: "ophir", miles: 65, mode: "land", points: [] },
+      { from: "haran", to: "ashdod", miles: 95, mode: "land", points: [] },
+      { from: "ashdod", to: "sidon", miles: 105, mode: "land", points: [] },
+      { from: "ophir", to: "sidon", miles: 110, mode: "land", points: [] },
+      { from: "ophir", to: "port-of-ophir", miles: 5, mode: "land", points: [] },
+      { from: "ashdod", to: "shur-tor", miles: 240, mode: "land", points: [] },
 
       // East (Orc Kingdom / Wastelands)
-      { from: "jericho", to: "sodom", miles: 195, mode: "land" },
-      { from: "lydia", to: "sodom", miles: 185, mode: "land" },
-      { from: "sodom", to: "gomorrah", miles: 130, mode: "land" },
+      { from: "jericho", to: "sodom", miles: 195, mode: "land", points: [] },
+      { from: "lydia", to: "sodom", miles: 185, mode: "land", points: [] },
+      { from: "sodom", to: "gomorrah", miles: 130, mode: "land", points: [] },
 
       // Sea Voyages
-      { from: "port-of-ophir", to: "eden", miles: 100, mode: "sea" },
-      { from: "sidon", to: "cana", miles: 45, mode: "sea" },
-      { from: "port-of-ophir", to: "sidon", miles: 115, mode: "sea" }
+      { from: "port-of-ophir", to: "eden", miles: 100, mode: "sea", points: [] },
+      { from: "sidon", to: "cana", miles: 45, mode: "sea", points: [] },
+      { from: "port-of-ophir", to: "sidon", miles: 115, mode: "sea", points: [] }
     ];
 
     const DEFAULT_LOCATIONS = [
@@ -1303,11 +1315,13 @@
     let selectedId = null;
     let draggingPin = null;
 
-    // Travel calculator state (Dijkstra road routing)
+    // Travel calculator & Trace Road state
     let travelMode = false;
     let travelStart = null;
     let travelEnd = null;
     let activeRoute = null; // { pathIds, edges, totalMiles, landMiles, seaMiles, totalDaysNormal }
+    let traceMode = false;
+    let tracePoints = []; // [[x, y], ...] while clicking along a road
 
     // Dijkstra shortest-path solver (minimizes travel days at normal pace: 24 mi/d land, 72 mi/d sea)
     function findShortestRoute(startId, endId) {
@@ -1317,8 +1331,9 @@
         if (!graph[r.from] || !graph[r.to]) return;
         const speed = r.mode === "sea" ? 72 : 24;
         const days = r.miles / speed;
-        graph[r.from].push({ to: r.to, miles: r.miles, mode: r.mode, days });
-        graph[r.to].push({ to: r.from, miles: r.miles, mode: r.mode, days });
+        const pts = r.points || [];
+        graph[r.from].push({ to: r.to, miles: r.miles, mode: r.mode, days, points: pts });
+        graph[r.to].push({ to: r.from, miles: r.miles, mode: r.mode, days, points: [...pts].reverse() });
       });
 
       const dist = {};
@@ -1474,6 +1489,18 @@
       };
     }
 
+    function strokeRoadPath(p1, p2, points) {
+      ctx.moveTo(p1.x, p1.y);
+      if (points && points.length) {
+        for (const [wx, wy] of points) {
+          const wp = percentToScreen(wx, wy);
+          if (wp) ctx.lineTo(wp.x, wp.y);
+        }
+      }
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    }
+
     function drawPinShape(x, y, r, loc, color, isSel) {
       const f = loc.faction;
 
@@ -1603,9 +1630,10 @@
 
       ctx.drawImage(img, cam.x, cam.y, img.width * cam.scale, img.height * cam.scale);
 
+      const locById = Object.fromEntries(locations.map(l => [l.id, l]));
+
       // In Travel mode, subtly show faint road network lines so players see valid connections
       if (travelMode) {
-        const locById = Object.fromEntries(locations.map(l => [l.id, l]));
         ctx.save();
         ctx.lineWidth = 1.5;
         for (const r of ROADS) {
@@ -1618,16 +1646,13 @@
           ctx.beginPath();
           ctx.setLineDash(r.mode === "sea" ? [4, 5] : []);
           ctx.strokeStyle = r.mode === "sea" ? "rgba(106,174,214,0.45)" : "rgba(224,179,90,0.32)";
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.stroke();
+          strokeRoadPath(p1, p2, r.points);
         }
         ctx.restore();
       }
 
-      // Draw active Dijkstra route chain
+      // Draw active Dijkstra route chain following any traced waypoints
       if (activeRoute && activeRoute.pathIds.length >= 2) {
-        const locById = Object.fromEntries(locations.map(l => [l.id, l]));
         ctx.save();
         for (let i = 0; i < activeRoute.edges.length; i++) {
           const a = locById[activeRoute.pathIds[i]];
@@ -1642,11 +1667,33 @@
           ctx.setLineDash(edge.mode === "sea" ? [6, 6] : [10, 5]);
           ctx.lineWidth = 3.5;
           ctx.strokeStyle = edge.mode === "sea" ? "#6aaed6" : "#e0b35a";
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.stroke();
+          strokeRoadPath(p1, p2, edge.points);
         }
         ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      // Draw live Trace Road line while clicking waypoints
+      if (traceMode && tracePoints.length) {
+        ctx.save();
+        ctx.strokeStyle = "#5eead4";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        tracePoints.forEach(([wx, wy], i) => {
+          const wp = percentToScreen(wx, wy);
+          if (!wp) return;
+          if (i === 0) ctx.moveTo(wp.x, wp.y);
+          else ctx.lineTo(wp.x, wp.y);
+        });
+        ctx.stroke();
+        for (const [wx, wy] of tracePoints) {
+          const wp = percentToScreen(wx, wy);
+          if (!wp) continue;
+          ctx.beginPath();
+          ctx.arc(wp.x, wp.y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#5eead4";
+          ctx.fill();
+        }
         ctx.restore();
       }
 
@@ -1778,14 +1825,23 @@
         } catch (_) {}
         draggingPin = null;
       } else if (!moved && pointers.size === 1) {
-        const hit = findPinAt(e.clientX, e.clientY);
-        if (hit) {
-          if (travelMode) selectTravelPin(hit);
-          else openLocation(hit);
+        if (traceMode) {
+          const pct = screenToPercent(e.clientX, e.clientY);
+          if (pct) {
+            tracePoints.push([Math.round(pct.x * 10) / 10, Math.round(pct.y * 10) / 10]);
+            document.getElementById("traceCount").textContent = `${tracePoints.length} pts`;
+            draw();
+          }
         } else {
-          selectedId = null;
-          document.getElementById("infoDrawer").classList.remove("open");
-          draw();
+          const hit = findPinAt(e.clientX, e.clientY);
+          if (hit) {
+            if (travelMode) selectTravelPin(hit);
+            else openLocation(hit);
+          } else {
+            selectedId = null;
+            document.getElementById("infoDrawer").classList.remove("open");
+            draw();
+          }
         }
       }
       pointers.delete(e.pointerId);
@@ -1843,6 +1899,41 @@
       adjustMode = !adjustMode;
       e.target.classList.toggle("active", adjustMode);
       document.getElementById("adjustBanner").classList.toggle("show", adjustMode);
+      if (adjustMode) {
+        traceMode = false;
+        document.getElementById("btnTrace").classList.remove("active");
+        document.getElementById("traceBanner").classList.remove("show");
+      }
+      draw();
+    };
+
+    // Trace Road controls
+    document.getElementById("btnTrace").onclick = e => {
+      traceMode = !traceMode;
+      e.target.classList.toggle("active", traceMode);
+      document.getElementById("traceBanner").classList.toggle("show", traceMode);
+      if (traceMode) {
+        adjustMode = false;
+        document.getElementById("btnAdjust").classList.remove("active");
+        document.getElementById("adjustBanner").classList.remove("show");
+      }
+      draw();
+    };
+    document.getElementById("traceUndo").onclick = () => {
+      tracePoints.pop();
+      document.getElementById("traceCount").textContent = `${tracePoints.length} pts`;
+      draw();
+    };
+    document.getElementById("traceClear").onclick = () => {
+      tracePoints = [];
+      document.getElementById("traceCount").textContent = "0 pts";
+      draw();
+    };
+    document.getElementById("traceCopy").onclick = () => {
+      const out = `points: ${JSON.stringify(tracePoints)},`;
+      navigator.clipboard?.writeText(out);
+      document.getElementById("traceCopy").textContent = "Copied!";
+      setTimeout(() => { document.getElementById("traceCopy").textContent = "Copy"; }, 1200);
     };
 
     document.getElementById("searchInput").oninput = e => {
