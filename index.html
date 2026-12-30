@@ -739,13 +739,19 @@
       { from: "bochim", to: "jericho", miles: 60, mode: "land", points: [] },
       { from: "mamre-plains", to: "petra", miles: 65, mode: "land", points: [] },
 
-      // Other South Roads
-      { from: "smyrna", to: "ashdod", miles: 85, mode: "land", points: [] },
+      // Other South Roads (with new traced Smyrna -> Ashdod -> Shur-Tor highway!)
+      {
+        from: "smyrna", to: "ashdod", miles: 85, mode: "land",
+        points: [[52,59.4],[54.7,65.3]]
+      },
+      {
+        from: "ashdod", to: "shur-tor", miles: 240, mode: "land",
+        points: [[60,66.9],[66.2,69.5],[69.4,72.1],[71.3,77.1],[72.4,80.4],[74,83.8],[77.5,84.7],[81.1,85.2]]
+      },
       { from: "haran", to: "ashdod", miles: 95, mode: "land", points: [] },
       { from: "ashdod", to: "sidon", miles: 105, mode: "land", points: [] },
       { from: "ophir", to: "sidon", miles: 110, mode: "land", points: [] },
       { from: "ophir", to: "port-of-ophir", miles: 5, mode: "land", points: [] },
-      { from: "ashdod", to: "shur-tor", miles: 240, mode: "land", points: [] },
 
       // East (Orc Kingdom / Wastelands)
       { from: "jericho", to: "sodom", miles: 195, mode: "land", points: [] },
